@@ -17,6 +17,11 @@ document.addEventListener("DOMContentLoaded", () => {
   onScroll();
   addEventListener("scroll", onScroll, { passive: true });
 
+  /* Geen zoom op telefoon (ook niet op iPhone met knijpen/dubbeltikken) */
+  ["gesturestart", "gesturechange"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  let lastTouch = 0;
+  document.addEventListener("touchend", e => { const now = Date.now(); if (now - lastTouch < 300 && !e.target.closest("a, button, input, label, .ba")) e.preventDefault(); lastTouch = now; }, { passive: false });
+
   /* Mobiel menu */
   const burger = $("#burger");
   burger.addEventListener("click", () => {
