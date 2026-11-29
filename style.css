@@ -228,6 +228,12 @@ p + p { margin-top: 1rem; }
 .reviews__dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); transition: .3s; }
 .reviews__dots span.is-active { background: var(--gold-dark); width: 22px; border-radius: 6px; }
 
+/* Review CTA */
+.review-cta { margin-top: 2.2rem; text-align: center; padding: 2rem 1.4rem; border-radius: var(--radius); background: linear-gradient(135deg, #2b211c, #4a372c); color: var(--ivory); position: relative; overflow: hidden; }
+.review-cta::before { content: "★★★★★"; position: absolute; inset: auto -10px -18px auto; font-size: 5rem; letter-spacing: -.1em; color: rgba(236,211,166,.08); pointer-events: none; }
+.review-cta p { font-family: var(--serif); font-size: 1.35rem; font-style: italic; margin-bottom: 1.2rem; }
+.review-cta .btn { white-space: normal; }
+
 /* ===== Visit ===== */
 .visit { background: var(--espresso); color: #d9cdbf; }
 .visit h2 { color: var(--ivory); }
