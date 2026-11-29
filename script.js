@@ -1,151 +1,203 @@
 /* ===== Total Beauty Enschede – script.js ===== */
 document.addEventListener("DOMContentLoaded", () => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  /* Jaar in footer */
-  document.getElementById("year").textContent = new Date().getFullYear();
+  $("#year").textContent = new Date().getFullYear();
 
-  /* Header bij scrollen */
-  const header = document.querySelector(".header");
-  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 40);
+  /* Header, scroll-progress & mobiele actiebalk */
+  const header = $(".header"), progress = $("#progress"), mbar = $(".mbar");
+  const onScroll = () => {
+    const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    header.classList.toggle("is-scrolled", y > 40);
+    progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    if (mbar) mbar.classList.toggle("is-visible", y > innerHeight * 0.6);
+  };
   onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("scroll", onScroll, { passive: true });
 
   /* Mobiel menu */
-  const burger = document.getElementById("burger");
+  const burger = $("#burger");
   burger.addEventListener("click", () => {
     const open = document.body.classList.toggle("nav-open");
     burger.setAttribute("aria-expanded", open);
   });
-  document.querySelectorAll(".nav a").forEach(a =>
-    a.addEventListener("click", () => {
-      document.body.classList.remove("nav-open");
-      burger.setAttribute("aria-expanded", "false");
-    })
-  );
+  $$(".nav a").forEach(a => a.addEventListener("click", () => {
+    document.body.classList.remove("nav-open");
+    burger.setAttribute("aria-expanded", "false");
+  }));
+
+  /* Hero-slideshow */
+  const slides = $$(".hero__slides img"), dots = $$(".hero__dots button");
+  let cur = 0, timer;
+  const go = (i) => {
+    slides[cur].classList.remove("is-active"); dots[cur].classList.remove("is-active");
+    cur = (i + slides.length) % slides.length;
+    slides[cur].classList.add("is-active"); dots[cur].classList.add("is-active");
+  };
+  const auto = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => go(cur + 1), 5500); };
+  dots.forEach((d, i) => d.addEventListener("click", () => { go(i); auto(); }));
+  slides.forEach(img => { img.loading = "eager"; });
+  auto();
+
+  /* Wisselende woorden */
+  const words = $$("#rotator span"); let w = 0;
+  words[0].classList.add("is-in");
+  if (!reduce) setInterval(() => {
+    const prev = words[w]; prev.classList.remove("is-in"); prev.classList.add("is-out");
+    setTimeout(() => prev.classList.remove("is-out"), 700);
+    w = (w + 1) % words.length; words[w].classList.add("is-in");
+  }, 2200);
+
+  /* Gouden glinsters in de hero */
+  const cv = $("#sparkles");
+  if (cv && !reduce) {
+    const ctx = cv.getContext("2d"); let parts = [], W, H;
+    const size = () => { const r = devicePixelRatio || 1; W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+    size(); addEventListener("resize", size);
+    const n = innerWidth < 700 ? 28 : 55;
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, s: Math.random() * .35 + .1, p: Math.random() * Math.PI * 2 });
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+    const tick = () => {
+      if (visible) {
+        ctx.clearRect(0, 0, W, H);
+        for (const q of parts) {
+          q.y -= q.s; q.p += .03; if (q.y < -5) { q.y = H + 5; q.x = Math.random() * W; }
+          const a = (Math.sin(q.p) + 1) / 2 * .8 + .1;
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(236,211,166,${a})`; ctx.shadowColor = "rgba(236,211,166,.9)"; ctx.shadowBlur = 8; ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
 
   /* Reveal on scroll */
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 90}ms`; io.observe(el); });
+
+  /* Tellers */
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return; cio.unobserve(e.target);
+      const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.decimals || 0), t0 = performance.now(), dur = 1800;
+      const fmt = v => dec ? v.toFixed(dec).replace(".", ",") : Math.round(v).toLocaleString("nl-NL") + "+";
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3); el.textContent = fmt(end * ease); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el, i) => {
-    el.style.transitionDelay = `${(i % 4) * 80}ms`;
-    io.observe(el);
-  });
+  }, { threshold: .5 });
+  $$("[data-count]").forEach(el => cio.observe(el));
+
+  /* Magnetische knoppen & parallax (alleen met muis) */
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce) {
+    $$(".magnetic").forEach(b => {
+      b.addEventListener("mousemove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+      b.addEventListener("mouseleave", () => { b.style.transform = ""; });
+    });
+    const vis = $(".hero__visual");
+    $(".hero").addEventListener("mousemove", e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      vis.style.translate = `${x * -18}px ${y * -14}px`;
+    });
+    $$(".review, .stat").forEach(c => {
+      c.addEventListener("mousemove", e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(700px) rotateX(${y * -8}deg) rotateY(${x * 8}deg) translateY(-6px)`; });
+      c.addEventListener("mouseleave", () => { c.style.transform = ""; });
+    });
+  }
 
   /* Behandelingen-tabs */
-  const tabs = document.querySelectorAll(".tab");
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      tabs.forEach(t => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
-      tab.classList.add("is-active");
-      tab.setAttribute("aria-selected", "true");
-      document.querySelectorAll(".panel").forEach(p => { p.hidden = true; p.classList.remove("is-active"); });
-      const panel = document.getElementById("panel-" + tab.dataset.tab);
-      panel.hidden = false;
-      panel.classList.add("is-active");
-    });
-  });
+  const tabs = $$(".tab");
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    tabs.forEach(t => { t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
+    tab.classList.add("is-active"); tab.setAttribute("aria-selected", "true");
+    tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    $$(".panel").forEach(p => { p.hidden = true; p.classList.remove("is-active"); });
+    const panel = $("#panel-" + tab.dataset.tab); panel.hidden = false; panel.classList.add("is-active");
+    panel.querySelectorAll(".reveal--img").forEach(m => m.classList.add("is-visible"));
+  }));
+  $$(".panel__media").forEach(m => io.observe(m));
 
-  /* Voor & Na slider */
-  const ba = document.getElementById("ba");
-  const range = document.getElementById("baRange");
-  const setPos = (v) => ba.style.setProperty("--pos", v + "%");
-  range.addEventListener("input", (e) => setPos(e.target.value));
+  /* Voor & Na */
+  const ba = $("#ba"), range = $("#baRange"), hint = $("#baHint");
+  const setPos = v => ba.style.setProperty("--pos", v + "%");
+  range.addEventListener("input", e => { setPos(e.target.value); hint && hint.classList.add("is-hidden"); });
   setPos(range.value);
+  // kleine demo-animatie zodra hij in beeld komt
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting || reduce) return; o.disconnect();
+    const t0 = performance.now();
+    const anim = t => { const k = Math.min(1, (t - t0) / 1800); const v = 50 + Math.sin(k * Math.PI * 2) * 22; setPos(v); range.value = v; if (k < 1) requestAnimationFrame(anim); else { setPos(50); range.value = 50; } };
+    requestAnimationFrame(anim);
+  }, { threshold: .6 }).observe(ba);
 
-  /* Lightbox galerij */
-  const items = [...document.querySelectorAll(".g-item")];
-  const lb = document.getElementById("lightbox");
-  const lbImg = document.getElementById("lbImg");
-  const lbCap = document.getElementById("lbCap");
-  let current = 0;
-  const show = (i) => {
-    current = (i + items.length) % items.length;
-    const img = items[current].querySelector("img");
-    lbImg.src = img.src;
-    lbImg.alt = img.alt;
-    lbCap.textContent = items[current].querySelector("figcaption").textContent;
-  };
-  const openLb = (i) => { show(i); lb.classList.add("is-open"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; };
+  /* Reviews-carousel (mobiel) met stipjes */
+  const track = $("#reviewsTrack");
+  if (track) {
+    const cards = $$(".review", track);
+    const dotsWrap = document.createElement("div"); dotsWrap.className = "reviews__dots";
+    cards.forEach(() => dotsWrap.appendChild(document.createElement("span")));
+    track.after(dotsWrap);
+    const dts = $$("span", dotsWrap);
+    const upd = () => {
+      const c = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = Infinity;
+      cards.forEach((card, i) => { const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } });
+      dts.forEach((d, i) => d.classList.toggle("is-active", i === best));
+    };
+    track.addEventListener("scroll", upd, { passive: true }); upd();
+  }
+
+  /* Video's: alleen afspelen als ze in beeld zijn */
+  const vio = new IntersectionObserver(entries => {
+    entries.forEach(e => { const v = e.target; if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause(); });
+  }, { threshold: .45 });
+  $$(".reel video").forEach(v => vio.observe(v));
+
+  /* Lightbox */
+  const items = $$(".g-item"), lb = $("#lightbox"), lbImg = $("#lbImg"), lbCap = $("#lbCap");
+  let li = 0;
+  const show = i => { li = (i + items.length) % items.length; const img = $("img", items[li]); lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = $("figcaption", items[li]).textContent; };
+  const openLb = i => { show(i); lb.classList.add("is-open"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; };
   const closeLb = () => { lb.classList.remove("is-open"); lb.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; };
-  items.forEach((item, i) => item.addEventListener("click", () => openLb(i)));
-  document.getElementById("lbClose").addEventListener("click", closeLb);
-  document.getElementById("lbPrev").addEventListener("click", (e) => { e.stopPropagation(); show(current - 1); });
-  document.getElementById("lbNext").addEventListener("click", (e) => { e.stopPropagation(); show(current + 1); });
-  lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
-  document.addEventListener("keydown", (e) => {
-    if (!lb.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeLb();
-    if (e.key === "ArrowLeft") show(current - 1);
-    if (e.key === "ArrowRight") show(current + 1);
-  });
-  let touchX = null;
-  lb.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener("touchend", (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
-    touchX = null;
-  });
+  items.forEach((it, i) => it.addEventListener("click", () => openLb(i)));
+  $("#lbClose").addEventListener("click", closeLb);
+  $("#lbPrev").addEventListener("click", e => { e.stopPropagation(); show(li - 1); });
+  $("#lbNext").addEventListener("click", e => { e.stopPropagation(); show(li + 1); });
+  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+  addEventListener("keydown", e => { if (!lb.classList.contains("is-open")) return; if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(li - 1); if (e.key === "ArrowRight") show(li + 1); });
+  let tx = null;
+  lb.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) show(li + (dx < 0 ? 1 : -1)); tx = null; });
 
-  /* FAQ accordion */
-  document.querySelectorAll(".acc").forEach((acc) => {
-    const btn = acc.querySelector(".acc__q");
+  /* FAQ */
+  $$(".acc").forEach(acc => {
+    const btn = $(".acc__q", acc);
     btn.addEventListener("click", () => {
       const open = acc.classList.contains("is-open");
-      document.querySelectorAll(".acc").forEach(a => { a.classList.remove("is-open"); a.querySelector(".acc__q").setAttribute("aria-expanded", "false"); });
+      $$(".acc").forEach(a => { a.classList.remove("is-open"); $(".acc__q", a).setAttribute("aria-expanded", "false"); });
       if (!open) { acc.classList.add("is-open"); btn.setAttribute("aria-expanded", "true"); }
     });
   });
 
-  /* Live open/gesloten status (Nederlandse tijd) */
-  const schedule = {
-    0: null,              // zondag
-    1: null,              // maandag
-    2: ["09:00", "17:00"],
-    3: ["09:00", "13:00"],
-    4: ["09:00", "17:30"],
-    5: ["09:00", "17:30"],
-    6: ["09:00", "13:00"]
-  };
+  /* Live open/gesloten (Nederlandse tijd) */
+  const schedule = { 0: null, 1: null, 2: ["09:00", "17:00"], 3: ["09:00", "13:00"], 4: ["09:00", "17:30"], 5: ["09:00", "17:30"], 6: ["09:00", "13:00"] };
   const dayNames = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
-  const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const updateStatus = () => {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/Amsterdam", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
-    }).formatToParts(new Date());
-    const wd = parts.find(p => p.type === "weekday").value;
-    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd);
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.find(p => p.type === "weekday").value);
     const now = Number(parts.find(p => p.type === "hour").value) % 24 * 60 + Number(parts.find(p => p.type === "minute").value);
-
-    document.querySelectorAll("#hours tr").forEach(tr => tr.classList.toggle("is-today", Number(tr.dataset.day) === day));
-
-    const status = document.getElementById("status");
-    const text = document.getElementById("statusText");
-    const today = schedule[day];
+    $$("#hours tr").forEach(tr => tr.classList.toggle("is-today", Number(tr.dataset.day) === day));
+    const status = $("#status"), text = $("#statusText"), today = schedule[day];
     status.classList.remove("is-open", "is-closed");
-
-    if (today && now >= toMin(today[0]) && now < toMin(today[1])) {
-      status.classList.add("is-open");
-      text.textContent = `Nu geopend · tot ${today[1]}`;
-      return;
-    }
+    if (today && now >= toMin(today[0]) && now < toMin(today[1])) { status.classList.add("is-open"); text.textContent = `Nu geopend · tot ${today[1]}`; return; }
     status.classList.add("is-closed");
-    if (today && now < toMin(today[0])) {
-      text.textContent = `Nu gesloten · vandaag open om ${today[0]}`;
-      return;
-    }
-    for (let i = 1; i <= 7; i++) {
-      const d = (day + i) % 7;
-      if (schedule[d]) {
-        text.textContent = `Nu gesloten · weer open ${i === 1 ? "morgen" : dayNames[d]} om ${schedule[d][0]}`;
-        return;
-      }
-    }
+    if (today && now < toMin(today[0])) { text.textContent = `Nu gesloten · vandaag open om ${today[0]}`; return; }
+    for (let i = 1; i <= 7; i++) { const d = (day + i) % 7; if (schedule[d]) { text.textContent = `Nu gesloten · weer open ${i === 1 ? "morgen" : dayNames[d]} om ${schedule[d][0]}`; return; } }
   };
-  updateStatus();
-  setInterval(updateStatus, 60000);
+  updateStatus(); setInterval(updateStatus, 60000);
 });

@@ -2,12 +2,14 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2b211c">
+  <link rel="preload" as="image" href="hero-1.jpg">
   <title>Total Beauty Enschede | Dameskapper &amp; Color Specialist – Gülsüm Kasaba</title>
-  <meta name="description" content="Total Beauty Enschede – vrouwenkapsalon van Gülsüm Kasaba aan de Bentrotstraat 21-A. Balayage, kleuren, knippen, opsteken, bruidskapsels en nagels. Maak een afspraak via WhatsApp.">
+  <meta name="description" content="Total Beauty Enschede – vrouwenkapsalon van Gülsüm Kasaba aan de Bentrotstraat 21-A. Balayage, kleuren, knippen, opsteken en bruidskapsels. Maak een afspraak via WhatsApp.">
   <meta property="og:title" content="Total Beauty Enschede – We create, we transform, we inspire!">
   <meta property="og:description" content="Dameskapper, Color & Hair Specialist in Enschede.">
-  <meta property="og:image" content="images/hero.jpg">
+  <meta property="og:image" content="hero-1.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +21,7 @@
     "name": "Total Beauty Enschede",
     "founder": "Gülsüm Kasaba",
     "telephone": "+31614369018",
-    "image": "images/hero.jpg",
+    "image": "hero-1.jpg",
     "address": {"@type": "PostalAddress","streetAddress": "Bentrotstraat 21-A","postalCode": "7531 AA","addressLocality": "Enschede","addressRegion": "Overijssel","addressCountry": "NL"},
     "sameAs": ["https://www.instagram.com/gul.totalbeauty/"],
     "openingHoursSpecification": [
@@ -32,6 +34,7 @@
   </script>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 
 <!-- ========== HEADER ========== -->
 <header class="header" id="top">
@@ -40,7 +43,8 @@
     <nav class="nav" id="nav" aria-label="Hoofdmenu">
       <a href="#over">Over ons</a>
       <a href="#behandelingen">Behandelingen</a>
-      <a href="#transformaties">Transformaties</a>
+      <a href="#transformaties">Voor &amp; Na</a>
+      <a href="#video">Video's</a>
       <a href="#galerij">Galerij</a>
       <a href="#reviews">Reviews</a>
       <a href="#contact">Contact</a>
@@ -54,36 +58,57 @@
 
 <!-- ========== HERO ========== -->
 <section class="hero">
-  <div class="hero__bg">
-    <img src="images/hero.jpg" alt="Luxe gestyled vrouwenhaar met zachte golven bij Total Beauty Enschede">
+  <div class="hero__visual" aria-hidden="true">
+    <div class="hero__slides">
+      <img src="hero-1.jpg" alt="" class="is-active" fetchpriority="high">
+      <img src="hero-2.jpg" alt="" loading="lazy">
+      <img src="hero-3.jpg" alt="" loading="lazy">
+    </div>
+    <div class="hero__dots"><button class="is-active" aria-label="Foto 1"></button><button aria-label="Foto 2"></button><button aria-label="Foto 3"></button></div>
+    <div class="hero__chip hero__chip--a"><b>2.250+</b><span>transformaties</span></div>
+    <div class="hero__chip hero__chip--b"><b>4,8★</b><span>beoordeling</span></div>
   </div>
-  <div class="hero__glow hero__glow--1"></div>
-  <div class="hero__glow hero__glow--2"></div>
+  <canvas class="hero__sparkles" id="sparkles" aria-hidden="true"></canvas>
   <div class="container hero__content">
-    <p class="eyebrow reveal">Dameskapper · Color &amp; Hair Specialist · Enschede</p>
-    <h1 class="hero__title reveal">Total Beauty<br><em>Enschede</em></h1>
-    <p class="hero__slogan reveal">“We create, we transform, we inspire!”</p>
-    <div class="hero__badges reveal">
-      <span class="badge"><b>4,5★</b> Google (36 reviews)</span>
-      <span class="badge"><b>4,8★</b> Infobel</span>
-      <span class="badge">Color &amp; Hair Specialist</span>
+    <p class="eyebrow hero__eyebrow">Dameskapper · Color &amp; Hair Specialist</p>
+    <h1 class="hero__title"><span class="line"><span>Total Beauty</span></span><span class="line"><em class="shimmer">Enschede</em></span></h1>
+    <p class="hero__rotator">Specialist in <span class="rotator" id="rotator"><span>Balayage</span><span>Kleuren</span><span>Hollywood waves</span><span>Opsteken</span><span>Bruidskapsels</span></span></p>
+    <p class="hero__slogan">“We create, we transform, we inspire!”</p>
+    <div class="hero__actions">
+      <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="btn btn--gold btn--glow magnetic" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg> Afspraak via WhatsApp</a>
+      <a href="tel:+31614369018" class="btn btn--ghost magnetic" aria-label="Bel 06 14369018"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span class="hide-sm">Bel 06 14369018</span></a>
     </div>
-    <div class="hero__actions reveal">
-      <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="btn btn--gold" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg>
-        Afspraak via WhatsApp
-      </a>
-      <a href="tel:+31614369018" class="btn btn--ghost">Bel 06 14369018</a>
+    <div class="hero__badges">
+      <span class="badge"><b>4,5★</b> Google</span>
+      <span class="badge"><b>4,8★</b> Infobel</span>
+      <span class="badge">Erkend leerbedrijf</span>
     </div>
   </div>
-  <a href="#over" class="hero__scroll" aria-label="Scroll naar beneden"><span></span></a>
+</section>
+
+<!-- ========== MARQUEE ========== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>Balayage</span><i>✦</i><span>Beige Blonde</span><i>✦</i><span>Hollywood Waves</span><i>✦</i><span>Koper &amp; Caramel</span><i>✦</i><span>Opsteken</span><i>✦</i><span>Bruidskapsels</span><i>✦</i><span>Grijs Blending</span><i>✦</i>
+    <span>Balayage</span><i>✦</i><span>Beige Blonde</span><i>✦</i><span>Hollywood Waves</span><i>✦</i><span>Koper &amp; Caramel</span><i>✦</i><span>Opsteken</span><i>✦</i><span>Bruidskapsels</span><i>✦</i><span>Grijs Blending</span><i>✦</i>
+  </div>
+</div>
+
+<!-- ========== STATS ========== -->
+<section class="stats">
+  <div class="container stats__grid">
+    <div class="stat reveal"><b data-count="2250">0</b><span>transformaties op Instagram</span></div>
+    <div class="stat reveal"><b data-count="2130">0</b><span>volgers</span></div>
+    <div class="stat reveal"><b data-count="4.8" data-decimals="1">0</b><span>sterren op Infobel</span></div>
+    <div class="stat reveal"><b>✦</b><span>erkend leerbedrijf</span></div>
+  </div>
 </section>
 
 <!-- ========== OVER ONS ========== -->
 <section class="section about" id="over">
   <div class="container about__grid">
-    <div class="about__media reveal">
-      <img src="images/salon.jpg" alt="Gülsüm Kasaba aan het werk in de salon van Total Beauty Enschede" loading="lazy">
+    <div class="about__media reveal reveal--img">
+      <img src="salon.jpg" alt="Het team van Total Beauty Enschede in de salon" loading="lazy">
       <div class="about__stamp"><b>Erkend</b><span>leerbedrijf</span></div>
     </div>
     <div class="about__text reveal">
@@ -114,12 +139,11 @@
       <button class="tab is-active" role="tab" aria-selected="true" data-tab="kleuren">Kleuren &amp; Balayage</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="knippen">Knippen &amp; Styling</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="bruid">Opsteken &amp; Bruid</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="nagels">Nagels &amp; Beauty</button>
     </div>
 
     <!-- Kleuren -->
     <div class="panel is-active" id="panel-kleuren" role="tabpanel">
-      <div class="panel__media"><img src="images/kleuren.jpg" alt="Balayage en kleurbehandeling bij Total Beauty Enschede" loading="lazy"></div>
+      <div class="panel__media reveal--img"><img src="kleuren.jpg" alt="Balayage en kleurbehandeling bij Total Beauty Enschede" loading="lazy"></div>
       <div class="panel__body">
         <h3>Kleuren &amp; Transformaties</h3>
         <p class="panel__sub">Color Specialist</p>
@@ -141,7 +165,7 @@
 
     <!-- Knippen -->
     <div class="panel" id="panel-knippen" role="tabpanel" hidden>
-      <div class="panel__media"><img src="images/knippen.jpg" alt="Knippen en Hollywood waves bij Total Beauty Enschede" loading="lazy"></div>
+      <div class="panel__media reveal--img"><img src="knippen.jpg" alt="Knippen en Hollywood waves bij Total Beauty Enschede" loading="lazy"></div>
       <div class="panel__body">
         <h3>Knippen &amp; Styling</h3>
         <p class="panel__sub">Hair Specialist</p>
@@ -159,7 +183,7 @@
 
     <!-- Bruid -->
     <div class="panel" id="panel-bruid" role="tabpanel" hidden>
-      <div class="panel__media"><img src="images/bruid.jpg" alt="Opgestoken bruidskapsel bij Total Beauty Enschede" loading="lazy"></div>
+      <div class="panel__media reveal--img"><img src="bruid.jpg" alt="Opgestoken bruidskapsel bij Total Beauty Enschede" loading="lazy"></div>
       <div class="panel__body">
         <h3>Feest &amp; Bruid</h3>
         <p class="panel__sub">Voor jouw speciale dag</p>
@@ -173,22 +197,6 @@
       </div>
     </div>
 
-    <!-- Nagels -->
-    <div class="panel" id="panel-nagels" role="tabpanel" hidden>
-      <div class="panel__media"><img src="images/nagels.jpg" alt="Verzorgde nagels met gellak bij Total Beauty Enschede" loading="lazy"></div>
-      <div class="panel__body">
-        <h3>Nagels &amp; Beauty</h3>
-        <p class="panel__sub">Verzorging van top tot teen</p>
-        <p>Maak je look compleet met verzorgde handen en voeten.</p>
-        <ul class="service-list">
-          <li><span>Manicure</span><span class="price">Prijs op aanvraag</span></li>
-          <li><span>Pedicure</span><span class="price">Prijs op aanvraag</span></li>
-          <li><span>Gellak / French gel</span><span class="price">Prijs op aanvraag</span></li>
-          <li><span>Hand- en voetverzorging</span><span class="price">Prijs op aanvraag</span></li>
-        </ul>
-        <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20voor%20nagels." class="btn btn--dark" target="_blank" rel="noopener">Vraag vrijblijvend via WhatsApp</a>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -198,19 +206,36 @@
     <div class="transform__text reveal">
       <p class="eyebrow">Voor &amp; Na</p>
       <h2>Zie het verschil met je <em>eigen ogen</em></h2>
-      <p>Sleep de schuifbalk om de transformatie te bekijken. Van donker en vlak naar een warme, glanzende balayage – dit is waar Gülsüm in uitblinkt.</p>
+      <p>Sleep de schuifbalk om de transformatie te bekijken. Van dof en ongelijk naar een stralende, zachte balayage – dit is waar Gülsüm in uitblinkt.</p>
       <a href="https://www.instagram.com/gul.totalbeauty/" class="btn btn--dark" target="_blank" rel="noopener">Meer transformaties op Instagram</a>
     </div>
-    <div class="ba reveal" id="ba">
-      <img src="images/na.jpg" alt="Na: warme balayage" class="ba__img">
+    <div class="ba reveal reveal--img" id="ba">
+      <img src="na.jpg" alt="Na: blonde balayage" class="ba__img">
       <div class="ba__before" id="baBefore">
-        <img src="images/voor.jpg" alt="Voor de behandeling" class="ba__img">
+        <img src="voor.jpg" alt="Voor de behandeling" class="ba__img">
       </div>
-      <span class="ba__label ba__label--l">Voor</span>
+      <span class="ba__label ba__label--l">Voor</span><span class="ba__hint" id="baHint">← sleep →</span>
       <span class="ba__label ba__label--r">Na</span>
       <div class="ba__handle" id="baHandle"><span>‹ ›</span></div>
       <input type="range" min="0" max="100" value="50" class="ba__range" id="baRange" aria-label="Voor en na vergelijken">
     </div>
+  </div>
+</section>
+
+<!-- ========== VIDEO'S ========== -->
+<section class="section reels" id="video">
+  <div class="container">
+    <div class="section__head reveal">
+      <p class="eyebrow">In beweging</p>
+      <h2>Bekijk de <em>magie</em> van dichtbij</h2>
+      <p>Echte klanten, echte resultaten – rechtstreeks uit de salon.</p>
+    </div>
+    <div class="reels__track">
+      <figure class="reel reveal"><video src="video-1.mp4" poster="video-1-poster.jpg" muted loop playsinline preload="none"></video><figcaption>“5 uur in de stoel, maar totally worth it ✨”</figcaption></figure>
+      <figure class="reel reveal"><video src="video-2.mp4" poster="video-2-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Beige blond transformatie</figcaption></figure>
+      <figure class="reel reveal"><video src="video-3.mp4" poster="video-3-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Feestkapsel &amp; styling</figcaption></figure>
+    </div>
+    <div class="center reveal"><a href="https://www.instagram.com/gul.totalbeauty/reels/" class="btn btn--dark" target="_blank" rel="noopener">Meer video's op Instagram</a></div>
   </div>
 </section>
 
@@ -220,17 +245,17 @@
     <div class="section__head reveal">
       <p class="eyebrow">Portfolio · @gul.totalbeauty</p>
       <h2>Ons werk in <em>beeld</em></h2>
-      <p>Klik op een foto om hem groot te bekijken.</p>
+      <p>Tik op een foto om hem groot te bekijken.</p>
     </div>
     <div class="gallery__grid">
-      <figure class="g-item reveal"><img src="images/galerij-1.jpg" alt="Balayage transformatie" loading="lazy"><figcaption>Balayage</figcaption></figure>
-      <figure class="g-item g-item--tall reveal"><img src="images/galerij-2.jpg" alt="Beige blonde" loading="lazy"><figcaption>Beige Blonde</figcaption></figure>
-      <figure class="g-item reveal"><img src="images/galerij-3.jpg" alt="Ombre" loading="lazy"><figcaption>Ombre</figcaption></figure>
-      <figure class="g-item reveal"><img src="images/galerij-4.jpg" alt="Koper en caramel waves" loading="lazy"><figcaption>Koper / Caramel waves</figcaption></figure>
-      <figure class="g-item g-item--tall reveal"><img src="images/galerij-5.jpg" alt="Opgestoken kapsel" loading="lazy"><figcaption>Opsteekkapsel</figcaption></figure>
-      <figure class="g-item reveal"><img src="images/galerij-6.jpg" alt="Hollywood waves" loading="lazy"><figcaption>Hollywood Waves</figcaption></figure>
-      <figure class="g-item reveal"><img src="images/galerij-7.jpg" alt="Rijk brunette" loading="lazy"><figcaption>Rijk Brunette</figcaption></figure>
-      <figure class="g-item reveal"><img src="images/galerij-8.jpg" alt="Icy blonde" loading="lazy"><figcaption>Icy Blonde</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-1.jpg" alt="Balayage transformatie" loading="lazy"><figcaption>Balayage transformatie</figcaption></figure>
+      <figure class="g-item g-item--tall reveal reveal--img"><img src="galerij-2.jpg" alt="Koper brunette" loading="lazy"><figcaption>Koper brunette</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-3.jpg" alt="Sleek blond" loading="lazy"><figcaption>Sleek blond</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-4.jpg" alt="Balayage waves" loading="lazy"><figcaption>Balayage waves</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-5.jpg" alt="Feestkapsel" loading="lazy"><figcaption>Feestkapsel</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-6.jpg" alt="Hollywood waves" loading="lazy"><figcaption>Hollywood waves</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-7.jpg" alt="Rijk brunette" loading="lazy"><figcaption>Rijk brunette</figcaption></figure>
+      <figure class="g-item reveal reveal--img"><img src="galerij-8.jpg" alt="Korte coupe" loading="lazy"><figcaption>Korte coupe</figcaption></figure>
     </div>
     <div class="center reveal">
       <a href="https://www.instagram.com/gul.totalbeauty/" class="btn btn--gold" target="_blank" rel="noopener">Bekijk 2.250+ transformaties op Instagram</a>
@@ -258,15 +283,15 @@
       <div class="score"><b>4,8<small>/5</small></b><span>Infobel</span></div>
       <div class="score"><b>9,8<small>/10</small></b><span>Dealplatforms</span></div>
     </div>
-    <div class="reviews__track" id="reviewsTrack">
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Gülsüm zorgt altijd geweldig voor mijn haar. Elke keer voelt het weer als thuiskomen bij Total Beauty.”</p><cite>Ayse Karapicak</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Altijd een vriendelijk welkom, oprecht behulpzaam en persoonlijke aandacht voor iedere klant.”</p><cite>Hetty Eckers</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Al jarenlang vaste klant. Veel geduld, goed haaradvies en een superlieve persoonlijkheid.”</p><cite>Yeliz Köse</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Geweldig met knippen en haren opsteken. Je loopt altijd met een goed gevoel en een mooie nieuwe look naar buiten.”</p><cite>Baran &amp; Hazar Ogur</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Beste kapper ooit!”</p><cite>Hilal Duldar</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Zeer goede en nette kapper, absoluut een aanrader.”</p><cite>Herma Scholing</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Lieve en deskundige mensen met verstand van haar.”</p><cite>Brigitte</cite></article>
-      <article class="review reveal"><div class="stars">★★★★★</div><p>“Altijd gezellig en veel aandacht voor de klant.”</p><cite>Mirna ter Horst</cite></article>
+    <div class="reviews__track" id="reviewsTrack" tabindex="0" aria-label="Reviews, swipe voor meer">
+      <article class="review"><div class="stars">★★★★★</div><p>“Gülsüm zorgt altijd geweldig voor mijn haar. Elke keer voelt het weer als thuiskomen bij Total Beauty.”</p><cite>Ayse Karapicak</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Altijd een vriendelijk welkom, oprecht behulpzaam en persoonlijke aandacht voor iedere klant.”</p><cite>Hetty Eckers</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Al jarenlang vaste klant. Veel geduld, goed haaradvies en een superlieve persoonlijkheid.”</p><cite>Yeliz Köse</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Geweldig met knippen en haren opsteken. Je loopt altijd met een goed gevoel en een mooie nieuwe look naar buiten.”</p><cite>Baran &amp; Hazar Ogur</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Beste kapper ooit!”</p><cite>Hilal Duldar</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Zeer goede en nette kapper, absoluut een aanrader.”</p><cite>Herma Scholing</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Lieve en deskundige mensen met verstand van haar.”</p><cite>Brigitte</cite></article>
+      <article class="review"><div class="stars">★★★★★</div><p>“Altijd gezellig en veel aandacht voor de klant.”</p><cite>Mirna ter Horst</cite></article>
     </div>
   </div>
 </section>
@@ -363,11 +388,16 @@
   <p class="footer__copy">© <span id="year"></span> Total Beauty Enschede · Gülsüm Kasaba</p>
 </footer>
 
-<!-- Zwevende WhatsApp-knop -->
-<a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg>
-  <span>Afspraak maken</span>
-</a>
+
+<!-- Mobiele actiebalk -->
+<nav class="mbar" aria-label="Snel contact">
+  <a href="tel:+31614369018"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>Bellen</a>
+  <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="mbar__main" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg>Afspraak maken</a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Bentrotstraat+21-A%2C+7531+AA+Enschede" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Route</a>
+</nav>
+
+<!-- Zwevende WhatsApp-knop (desktop) -->
+<a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg><span>Afspraak maken</span></a>
 
 <script src="script.js"></script>
 </body>
