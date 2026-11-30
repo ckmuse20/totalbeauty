@@ -167,7 +167,13 @@ p + p { margin-top: 1rem; }
 .service-list { list-style: none; margin: 1.3rem 0 1.8rem; }
 .service-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .75rem 0; border-bottom: 1px dashed var(--sand); color: var(--espresso); font-weight: 400; transition: padding .3s, color .3s; }
 .service-list li:hover { padding-left: .5rem; color: var(--gold-dark); }
-.price { font-size: .78rem; color: var(--taupe); white-space: nowrap; font-weight: 300; }
+.price { font-family: var(--serif); font-size: 1.2rem; color: var(--gold-dark); white-space: nowrap; font-weight: 600; }
+.price small { font-family: var(--sans); font-size: .68rem; font-weight: 400; color: var(--taupe); letter-spacing: .05em; margin-right: .15rem; }
+.service-list li.service-group { display: block; border: 0; padding: 1.1rem 0 .2rem; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--taupe); font-weight: 500; }
+.service-list li.service-group:first-child { padding-top: 0; }
+.service-list li.service-group:hover { padding-left: 0; color: var(--taupe); }
+.price-note { margin: 1.6rem auto 0; max-width: 640px; text-align: center; font-size: .88rem; color: var(--taupe); }
+.price-note b { color: var(--gold-dark); }
 .panel .btn { width: 100%; }
 
 /* ===== Before / After ===== */
