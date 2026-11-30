@@ -39,7 +39,9 @@
     // 1. Echte Google-score + aantal (gaat mee omhoog én omlaag, zoals op Google)
     if (typeof data.rating === "number") {
       countTo(document.getElementById("googleRating"), data.rating, 1);
-      const hero = document.getElementById("heroGoogleRating"); if (hero) hero.textContent = fmt(data.rating) + "★";
+      ["heroGoogleRating", "chipGoogle"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = fmt(data.rating) + "★"; });
+      const st = document.getElementById("statGoogle");
+      if (st) { st.dataset.count = String(data.rating); if (st.textContent.trim() !== "0") countTo(st, data.rating, 1); }
       const box = document.getElementById("scoreGoogle"); if (box) { box.classList.remove("is-updated"); void box.offsetWidth; box.classList.add("is-updated"); }
     }
     const cnt = document.getElementById("googleCount");
@@ -99,11 +101,7 @@
 
   document.addEventListener("langchange", () => { if (lastData) render(lastData); });
 
-  // pas ophalen als de reviews-sectie bijna in beeld is (scheelt aanvragen)
-  document.addEventListener("DOMContentLoaded", () => {
-    const sec = document.getElementById("reviews");
-    if (!sec || !("IntersectionObserver" in window)) { run(); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { rootMargin: "600px 0px" });
-    io.observe(sec);
-  });
+  // direct ophalen: de Google-score staat ook in de hero en bij de cijfers.
+  // Cloudflare bewaart het antwoord 1 uur, dus dit kost bijna geen Google-aanvragen.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();

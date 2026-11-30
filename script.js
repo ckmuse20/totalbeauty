@@ -99,12 +99,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { threshold: .5 });
   $$("[data-count]").forEach(el => cio.observe(el));
 
+  /* Scroll-parallax op foto's (telefoon én laptop) */
+  if (!reduce) {
+    const px = $$(".g-item img, .panel__media img, .collage__sub--b").map(el => ({ el, k: el.classList.contains("collage__sub--b") ? -.12 : .08 }));
+    let pxTick = false;
+    const pxRun = () => {
+      pxTick = false; const vh = innerHeight;
+      px.forEach(({ el, k }) => {
+        const r = (el.parentElement || el).getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        let y = (r.top + r.height / 2 - vh / 2) * k;
+        if (el.tagName === "IMG" && !el.classList.contains("collage__sub")) { const lim = r.height * .055; y = Math.max(-lim, Math.min(lim, y)); }
+        el.style.setProperty("--py", y.toFixed(1) + "px");
+      });
+    };
+    addEventListener("scroll", () => { if (!pxTick) { pxTick = true; requestAnimationFrame(pxRun); } }, { passive: true });
+    pxRun();
+  }
+
   /* Magnetische knoppen & parallax (alleen met muis) */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce) {
     $$(".magnetic").forEach(b => {
       b.addEventListener("mousemove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; });
       b.addEventListener("mouseleave", () => { b.style.transform = ""; });
     });
+    const glow = document.createElement("div"); glow.className = "cursor-glow"; document.body.appendChild(glow);
+    addEventListener("mousemove", e => { glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; glow.classList.add("is-on"); }, { passive: true });
+    document.addEventListener("mouseleave", () => glow.classList.remove("is-on"));
     const vis = $(".hero__visual");
     $(".hero").addEventListener("mousemove", e => {
       const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;

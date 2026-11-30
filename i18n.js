@@ -27,7 +27,7 @@
     "Knippen & Föhnen": "Cut & Blow-dry",
     "transformaties op Instagram": "transformations on Instagram",
     "volgers": "followers",
-    "sterren op Infobel": "stars on Infobel",
+    "sterren op Infobel": "stars on Infobel", "sterren op Google": "stars on Google", "op Google": "on Google",
     "erkend leerbedrijf": "accredited training salon",
     "Erkend": "Accredited",
     "leerbedrijf": "training salon",
@@ -38,8 +38,8 @@
     "voelt": "",
     "Aan de Bentrotstraat 21-A in Enschede vind je Total Beauty: een gezellige, persoonlijke vrouwenkapsalon van Gülsüm Kasaba. Hier draait alles om rust, kwaliteit en aandacht. Je krijgt eerlijk haaradvies dat écht bij jou past – geen haast, maar tijd voor jou.":
       "At Bentrotstraat 21-A in Enschede you'll find Total Beauty: a cosy, personal women's hair salon run by Gülsüm Kasaba. Everything here revolves around calm, quality and attention. You get honest hair advice that truly suits you – no rush, just time for you.",
-    "Als kleur- en haarspecialist blijft Gülsüm zich continu ontwikkelen. Ze volgt internationale kappers- en kleurseminars, onder andere in Antalya, zodat je altijd profiteert van de nieuwste technieken en trends.":
-      "As a colour and hair specialist, Gülsüm keeps developing her skills. She attends international hairdressing and colour seminars, including in Antalya, so you always benefit from the latest techniques and trends.",
+    "Of je nu komt voor een frisse coupe, een natuurlijke balayage of een complete kleurtransformatie: Gülsüm neemt de tijd om écht naar je te luisteren. Ze kijkt naar jouw haartype, gezicht en wensen, en zorgt ervoor dat je haar niet alleen mooi, maar ook gezond blijft.":
+      "Whether you come in for a fresh cut, a natural balayage or a complete colour transformation: Gülsüm takes the time to really listen to you. She considers your hair type, face shape and wishes, and makes sure your hair stays not only beautiful but healthy too.",
     "Total Beauty is bovendien een erkend leerbedrijf: hier wordt vakmanschap doorgegeven aan de kappers van morgen.":
       "Total Beauty is also an accredited training salon: craftsmanship is passed on here to the hairdressers of tomorrow.",
     "Eerlijk & persoonlijk haaradvies": "Honest & personal hair advice",
