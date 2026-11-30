@@ -440,7 +440,5 @@ address a { color: var(--gold-light); text-decoration: none; }
   .logo { font-size: 1.4rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .reveal, .reveal--img { opacity: 1; transform: none; clip-path: none; }
-}
+/* Effecten blijven aan, ook als Windows/telefoon "animaties verminderen" aan heeft (op verzoek). */
+

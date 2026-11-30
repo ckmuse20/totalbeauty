@@ -1,6 +1,6 @@
 /* ===== Total Beauty Enschede – script.js ===== */
 document.addEventListener("DOMContentLoaded", () => {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = false; // effecten altijd aan, ook bij Windows-instelling "animatie-effecten uit"
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
