@@ -18,10 +18,9 @@
   const writeCache = data => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {} };
 
   const fetchPlace = async () => {
-    const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(CFG.placeId)}?languageCode=nl`, {
-      headers: { "X-Goog-Api-Key": CFG.placesKey, "X-Goog-FieldMask": "rating,userRatingCount,reviews,googleMapsUri" }
-    });
-    if (!res.ok) throw new Error("Places API " + res.status);
+    // via onze eigen Cloudflare-functie: de Google-sleutel blijft geheim
+    const res = await fetch("/api/reviews", { headers: { "Accept": "application/json" } });
+    if (!res.ok) throw new Error("reviews " + res.status);
     return res.json();
   };
 
@@ -84,7 +83,7 @@
   };
 
   const run = async () => {
-    if (!CFG.placesKey || !CFG.placeId) return; // geen sleutel → vaste reviews blijven staan
+    if (CFG.liveReviews === false) return; // uitgezet → vaste reviews blijven staan
     const cached = readCache();
     if (cached) { render(cached); return; }
     try { const f = +localStorage.getItem(CACHE_KEY + "-fail"); if (f && Date.now() - f < 60 * 60 * 1000) return; } catch (x) {} // na een fout 1 uur wachten

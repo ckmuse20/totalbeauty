@@ -1,7 +1,6 @@
 /* ===== Total Beauty Enschede – config.js =====
-   Plak hieronder tussen de aanhalingstekens je Google API-sleutel (Places API (New)).
-   Laat leeg = de site toont de vaste reviews. */
+   Hier staat GEEN sleutel meer: de Google-sleutel staat geheim in Cloudflare (variabele PLACES_KEY).
+   liveReviews: false = altijd de vaste reviews tonen. */
 window.TB_CONFIG = {
-  placesKey: "AIzaSyDbivzZn-5r_e_Zx0nExN4FwiOo6gyesGQ",
-  placeId: "ChIJi-TsCA4UuEcRW3teJM3fios"
+  liveReviews: true
 };
