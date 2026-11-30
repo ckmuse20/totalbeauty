@@ -19,19 +19,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Geen zoom op telefoon (ook niet op iPhone met knijpen/dubbeltikken) */
   ["gesturestart", "gesturechange"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
-  let lastTouch = 0;
-  document.addEventListener("touchend", e => { const now = Date.now(); if (now - lastTouch < 300 && !e.target.closest("a, button, input, label, .ba")) e.preventDefault(); lastTouch = now; }, { passive: false });
 
   /* Mobiel menu */
   const burger = $("#burger");
-  burger.addEventListener("click", () => {
-    const open = document.body.classList.toggle("nav-open");
+  const setMenu = (open) => {
+    document.body.classList.toggle("nav-open", open);
     burger.setAttribute("aria-expanded", open);
-  });
-  $$(".nav a").forEach(a => a.addEventListener("click", () => {
-    document.body.classList.remove("nav-open");
-    burger.setAttribute("aria-expanded", "false");
-  }));
+    burger.setAttribute("aria-label", open ? "Menu sluiten" : "Menu openen");
+  };
+  burger.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
+  $$(".nav a, .logo").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  // menu open + telefoon draaien / venster groter maken: pagina mag nooit vast blijven zitten
+  matchMedia("(min-width: 960px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
 
   /* Hero-slideshow */
   const slides = $$(".hero__slides img"), dots = $$(".hero__dots button");
