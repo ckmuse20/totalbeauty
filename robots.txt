@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://totalbeauty-enschede.pages.dev/sitemap.xml
