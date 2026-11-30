@@ -71,7 +71,7 @@
       card.innerHTML =
         `${isNew ? `<span class="review__new">${T("Nieuw", "New")}</span>` : ""}` +
         `<div class="stars" aria-label="${r.rating} ${T("sterren", "stars")}">${"★".repeat(Math.round(r.rating))}${"☆".repeat(5 - Math.round(r.rating))}</div>` +
-        `<p>“${esc(text.length > 320 ? text.slice(0, 317).trim() + "…" : text)}”</p>` +
+        `<p>“${esc(text.trim())}”</p>` +
         `<cite>${a.uri ? `<a href="${esc(a.uri)}" target="_blank" rel="noopener nofollow">${esc(a.displayName)}</a>` : esc(a.displayName)}</cite>` +
         `<span class="review__meta">${esc(r.relativePublishTimeDescription || "")} · Google</span>`;
       card.setAttribute("data-no-i18n", "");

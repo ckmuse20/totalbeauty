@@ -183,6 +183,8 @@
     "Bel 06 14369018": "Call 06 14369018",
     "Prachtig verzorgd lang haar in de salon van Total Beauty Enschede": "Beautifully styled long hair in the Total Beauty Enschede salon",
     "Behandelingen": "Treatments",
+    "Vorige review": "Previous review", "Volgende review": "Next review",
+    "Gülsüm Kasaba, eigenaar van Total Beauty Enschede": "Gülsüm Kasaba, owner of Total Beauty Enschede", "Gülsüm in haar salon": "Gülsüm in her salon",
     "Knippen en föhnen bij Total Beauty Enschede": "Haircut and blow-dry at Total Beauty Enschede",
     "Balayage en kleurbehandeling bij Total Beauty Enschede": "Balayage and colour treatment at Total Beauty Enschede",
     "Glad en glanzend haar na een haarbehandeling bij Total Beauty Enschede": "Smooth, shiny hair after a treatment at Total Beauty Enschede",

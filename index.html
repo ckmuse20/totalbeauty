@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -114,7 +114,11 @@
 <section class="section about" id="over">
   <div class="container about__grid">
     <div class="about__media reveal reveal--img">
-      <img src="over-ons.jpg" alt="Prachtig verzorgd lang haar in de salon van Total Beauty Enschede" loading="lazy">
+      <div class="collage">
+        <img class="collage__main" src="gulsum-1.jpg" alt="Gülsüm Kasaba, eigenaar van Total Beauty Enschede" loading="lazy">
+        <img class="collage__sub collage__sub--a" src="gulsum-2.jpg" alt="Gülsüm in haar salon" loading="lazy">
+        <img class="collage__sub collage__sub--b" src="over-ons.jpg" alt="Prachtig verzorgd lang haar in de salon van Total Beauty Enschede" loading="lazy">
+      </div>
       <div class="about__stamp"><b>Erkend</b><span>leerbedrijf</span></div>
     </div>
     <div class="about__text reveal">
@@ -307,7 +311,9 @@
       <div class="score"><b>4,8<small>/5</small></b><span>Infobel</span></div>
       <div class="score"><b>9,8<small>/10</small></b><span>Dealplatforms</span></div>
     </div>
-    <div class="reviews__track" id="reviewsTrack" tabindex="0" aria-label="Reviews, swipe voor meer">
+    <div class="reviews__carousel">
+    <button class="reviews__nav reviews__nav--prev" type="button" aria-label="Vorige review">‹</button>
+    <div class="reviews__track" id="reviewsTrack" tabindex="0" aria-label="Reviews, swipe voor meer" aria-roledescription="carousel">
       <article class="review"><div class="stars">★★★★★</div><p>“Gülsüm zorgt altijd geweldig voor mijn haar. Elke keer voelt het weer als thuiskomen bij Total Beauty.”</p><cite>Ayse Karapicak</cite></article>
       <article class="review"><div class="stars">★★★★★</div><p>“Altijd een vriendelijk welkom, oprecht behulpzaam en persoonlijke aandacht voor iedere klant.”</p><cite>Hetty Eckers</cite></article>
       <article class="review"><div class="stars">★★★★★</div><p>“Al jarenlang vaste klant. Veel geduld, goed haaradvies en een superlieve persoonlijkheid.”</p><cite>Yeliz Köse</cite></article>
@@ -316,6 +322,8 @@
       <article class="review"><div class="stars">★★★★★</div><p>“Zeer goede en nette kapper, absoluut een aanrader.”</p><cite>Herma Scholing</cite></article>
       <article class="review"><div class="stars">★★★★★</div><p>“Lieve en deskundige mensen met verstand van haar.”</p><cite>Brigitte</cite></article>
       <article class="review"><div class="stars">★★★★★</div><p>“Altijd gezellig en veel aandacht voor de klant.”</p><cite>Mirna ter Horst</cite></article>
+    </div>
+    <button class="reviews__nav reviews__nav--next" type="button" aria-label="Volgende review">›</button>
     </div>
     <div class="review-cta reveal">
       <p>Ben jij ook geholpen door Gülsüm? Laat het anderen weten!</p>
@@ -429,8 +437,8 @@
 <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg><span>Afspraak maken</span></a>
 
 <script src="config.js?v=13"></script>
-<script src="script.js?v=11"></script>
-<script src="i18n.js?v=11"></script>
-<script src="reviews.js?v=13"></script>
+<script src="script.js?v=12"></script>
+<script src="i18n.js?v=12"></script>
+<script src="reviews.js?v=14"></script>
 </body>
 </html>

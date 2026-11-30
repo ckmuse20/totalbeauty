@@ -141,25 +141,87 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(anim);
   }, { threshold: .6 }).observe(ba);
 
-  /* Reviews-carousel (mobiel) met stipjes – opnieuw op te bouwen als er live reviews binnenkomen */
+  /* Reviews-carousel: 1 review tegelijk, schuift automatisch door, zelf swipen kan ook.
+     Lange reviews krijgen "Lees meer". Opnieuw op te bouwen als er live reviews binnenkomen. */
   const track = $("#reviewsTrack");
-  let dotsHandler = null;
+  const tr = (nl, en) => (window.TB_I18N ? window.TB_I18N.t(nl, en) : nl);
+  const AUTO_MS = 5500, IDLE_MS = 9000;
+  let rcCards = [], rcDots = [], rcIdx = 0, rcTimer = null, rcIdle = null, rcInView = false, rcHover = false, rcPaused = false, rcScrollT = null;
+
+  const rcSetupMore = () => {
+    rcCards.forEach(card => {
+      const p = $("p", card); if (!p) return;
+      let btn = $(".review__more", card);
+      if (!btn) {
+        btn = document.createElement("button"); btn.type = "button"; btn.className = "review__more"; btn.setAttribute("data-no-i18n", "");
+        btn.addEventListener("click", () => {
+          const open = p.classList.toggle("is-clamped") === false;
+          btn.textContent = open ? tr("Lees minder", "Read less") : tr("Lees meer", "Read more");
+          btn.setAttribute("aria-expanded", String(open));
+          rcPaused = open; // open review: niet wegschuiven tijdens het lezen
+          if (!open) rcPauseFor();
+        });
+        p.after(btn);
+      }
+      p.classList.add("is-clamped");
+      const long = p.scrollHeight > p.clientHeight + 2;
+      if (!long) p.classList.remove("is-clamped");
+      btn.hidden = !long;
+      btn.textContent = tr("Lees meer", "Read more"); btn.setAttribute("aria-expanded", "false");
+    });
+    rcPaused = false;
+  };
+
+  const rcGo = (i, smooth = true) => {
+    if (!rcCards.length) return;
+    rcIdx = (i + rcCards.length) % rcCards.length;
+    const c = rcCards[rcIdx];
+    track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduce ? "smooth" : "auto" });
+  };
+  const rcTick = () => {
+    clearTimeout(rcTimer);
+    rcTimer = setTimeout(() => {
+      if (rcInView && !rcHover && !rcPaused && !document.hidden) rcGo(rcIdx + 1);
+      rcTick();
+    }, AUTO_MS);
+  };
+  // na zelf swipen/klikken even wachten en dan weer automatisch verder
+  const rcPauseFor = () => { clearTimeout(rcIdle); rcHover = true; rcIdle = setTimeout(() => { rcHover = false; rcTick(); }, IDLE_MS); };
+
+  const rcSync = () => {
+    const mid = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = Infinity;
+    rcCards.forEach((card, i) => { const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    rcIdx = best; rcDots.forEach((d, i) => d.classList.toggle("is-active", i === best));
+  };
+
   window.TB_initReviewDots = () => {
     if (!track) return;
-    const old = track.parentElement.querySelector(".reviews__dots"); if (old) old.remove();
-    if (dotsHandler) track.removeEventListener("scroll", dotsHandler);
-    const cards = $$(".review", track).filter(c => !c.hidden);
+    const old = track.closest(".reviews__carousel").parentElement.querySelector(".reviews__dots"); if (old) old.remove();
+    rcCards = $$(".review", track).filter(c => !c.hidden);
     const dotsWrap = document.createElement("div"); dotsWrap.className = "reviews__dots";
-    cards.forEach(() => dotsWrap.appendChild(document.createElement("span")));
-    track.after(dotsWrap);
-    const dts = $$("span", dotsWrap);
-    dotsHandler = () => {
-      const c = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = Infinity;
-      cards.forEach((card, i) => { const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } });
-      dts.forEach((d, i) => d.classList.toggle("is-active", i === best));
-    };
-    track.addEventListener("scroll", dotsHandler, { passive: true }); dotsHandler();
+    rcCards.forEach((_, i) => { const d = document.createElement("span"); d.addEventListener("click", () => { rcGo(i); rcPauseFor(); }); dotsWrap.appendChild(d); });
+    track.closest(".reviews__carousel").after(dotsWrap);
+    rcDots = $$("span", dotsWrap);
+    rcSetupMore(); rcIdx = 0; track.scrollLeft = 0; rcSync(); rcTick();
   };
+
+  if (track) {
+    track.addEventListener("scroll", () => { clearTimeout(rcScrollT); rcScrollT = setTimeout(rcSync, 80); }, { passive: true });
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach(ev => track.addEventListener(ev, rcPauseFor, { passive: true }));
+    track.addEventListener("keydown", e => { if (e.key === "ArrowRight") rcGo(rcIdx + 1); if (e.key === "ArrowLeft") rcGo(rcIdx - 1); });
+    const car = track.closest(".reviews__carousel");
+    if (car) {
+      car.addEventListener("mouseenter", e => { if (window.matchMedia("(hover: hover)").matches) rcHover = true; });
+      car.addEventListener("mouseleave", () => { if (window.matchMedia("(hover: hover)").matches) { clearTimeout(rcIdle); rcHover = false; } });
+      const prev = $(".reviews__nav--prev", car), next = $(".reviews__nav--next", car);
+      if (prev) prev.addEventListener("click", () => rcGo(rcIdx - 1));
+      if (next) next.addEventListener("click", () => rcGo(rcIdx + 1));
+    }
+    new IntersectionObserver(([e]) => { rcInView = e.isIntersecting; }, { threshold: .35 }).observe(track);
+    let rcW = innerWidth;
+    addEventListener("resize", () => { if (innerWidth === rcW) return; rcW = innerWidth; rcSetupMore(); rcGo(rcIdx, false); });
+    document.addEventListener("langchange", () => rcSetupMore());
+  }
   window.TB_initReviewDots();
 
   /* Video's: alleen afspelen als ze in beeld zijn */
