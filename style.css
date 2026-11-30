@@ -147,7 +147,7 @@ p + p { margin-top: 1rem; }
 /* ===== About ===== */
 .about__grid { display: grid; gap: 2.5rem; align-items: center; }
 .about__media { position: relative; }
-.about__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 35%; border-radius: 200px 200px var(--radius) var(--radius); box-shadow: var(--shadow); }
+.about__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; border-radius: 200px 200px var(--radius) var(--radius); box-shadow: var(--shadow); }
 .about__stamp { position: absolute; right: .5rem; bottom: 1.5rem; width: 110px; height: 110px; border-radius: 50%; background: var(--espresso); color: var(--ivory); display: grid; place-content: center; text-align: center; box-shadow: var(--shadow); animation: bob 5s ease-in-out infinite; }
 .about__stamp b { font-family: var(--serif); font-size: 1.4rem; color: var(--gold-light); font-weight: 500; }
 .about__stamp span { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; }

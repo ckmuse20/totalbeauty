@@ -181,7 +181,7 @@
     "Hoofdmenu": "Main menu", "Menu openen": "Open menu", "Menu sluiten": "Close menu",
     "Foto 1": "Photo 1", "Foto 2": "Photo 2", "Foto 3": "Photo 3",
     "Bel 06 14369018": "Call 06 14369018",
-    "Gülsüm Kasaba, eigenaresse van Total Beauty Enschede": "Gülsüm Kasaba, owner of Total Beauty Enschede",
+    "Prachtig verzorgd lang haar in de salon van Total Beauty Enschede": "Beautifully styled long hair in the Total Beauty Enschede salon",
     "Behandelingen": "Treatments",
     "Knippen en föhnen bij Total Beauty Enschede": "Haircut and blow-dry at Total Beauty Enschede",
     "Balayage en kleurbehandeling bij Total Beauty Enschede": "Balayage and colour treatment at Total Beauty Enschede",
