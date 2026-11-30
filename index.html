@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -85,7 +85,7 @@
       <a href="tel:+31614369018" class="btn btn--ghost magnetic" aria-label="Bel 06 14369018"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg><span class="hide-sm">Bel 06 14369018</span></a>
     </div>
     <div class="hero__badges">
-      <span class="badge"><b>4,5★</b> Google</span>
+      <span class="badge"><b id="heroGoogleRating">4,5★</b> Google</span>
       <span class="badge"><b>4,8★</b> Infobel</span>
       <span class="badge">Erkend leerbedrijf</span>
     </div>
@@ -303,7 +303,7 @@
       <h2>Echte ervaringen, <em>echte liefde</em></h2>
     </div>
     <div class="scores reveal">
-      <div class="score"><b>4,5<small>/5</small></b><span>Google</span></div>
+      <div class="score score--google" id="scoreGoogle"><b><span id="googleRating">4,5</span><small>/5</small></b><span>Google</span><em id="googleCount">36 reviews</em></div>
       <div class="score"><b>4,8<small>/5</small></b><span>Infobel</span></div>
       <div class="score"><b>9,8<small>/10</small></b><span>Dealplatforms</span></div>
     </div>
@@ -428,7 +428,9 @@
 <!-- Zwevende WhatsApp-knop (desktop) -->
 <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg><span>Afspraak maken</span></a>
 
-<script src="script.js?v=10"></script>
-<script src="i18n.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="script.js?v=11"></script>
+<script src="i18n.js?v=11"></script>
+<script src="reviews.js?v=11"></script>
 </body>
 </html>

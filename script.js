@@ -141,21 +141,26 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(anim);
   }, { threshold: .6 }).observe(ba);
 
-  /* Reviews-carousel (mobiel) met stipjes */
+  /* Reviews-carousel (mobiel) met stipjes – opnieuw op te bouwen als er live reviews binnenkomen */
   const track = $("#reviewsTrack");
-  if (track) {
-    const cards = $$(".review", track);
+  let dotsHandler = null;
+  window.TB_initReviewDots = () => {
+    if (!track) return;
+    const old = track.parentElement.querySelector(".reviews__dots"); if (old) old.remove();
+    if (dotsHandler) track.removeEventListener("scroll", dotsHandler);
+    const cards = $$(".review", track).filter(c => !c.hidden);
     const dotsWrap = document.createElement("div"); dotsWrap.className = "reviews__dots";
     cards.forEach(() => dotsWrap.appendChild(document.createElement("span")));
     track.after(dotsWrap);
     const dts = $$("span", dotsWrap);
-    const upd = () => {
+    dotsHandler = () => {
       const c = track.scrollLeft + track.clientWidth / 2; let best = 0, bd = Infinity;
       cards.forEach((card, i) => { const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - c); if (d < bd) { bd = d; best = i; } });
       dts.forEach((d, i) => d.classList.toggle("is-active", i === best));
     };
-    track.addEventListener("scroll", upd, { passive: true }); upd();
-  }
+    track.addEventListener("scroll", dotsHandler, { passive: true }); dotsHandler();
+  };
+  window.TB_initReviewDots();
 
   /* Video's: alleen afspelen als ze in beeld zijn */
   const vio = new IntersectionObserver(entries => {
