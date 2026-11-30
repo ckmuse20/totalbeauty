@@ -1,12 +1,22 @@
+/* Lettertypes staan op de site zelf (sneller dan Google Fonts) */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 300; font-display: swap; src: url(fonts/jost-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/jost-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/jost-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Jost"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/jost-latin-600-normal.woff2) format("woff2"); }
 /* ===== Total Beauty Enschede – style.css (mobile first) ===== */
 :root {
   --ivory: #faf6f0;
   --cream: #f3ece2;
   --sand: #e6d8c5;
-  --taupe: #a8927c;
+  --taupe: #7a6654;
   --gold: #c9a46c;
   --gold-light: #ecd3a6;
-  --gold-dark: #a8844f;
+  --gold-dark: #8a6a3b;
   --rose: #d9a99a;
   --espresso: #2b211c;
   --text: #4a3d35;
@@ -327,7 +337,7 @@ address a { color: var(--gold-light); text-decoration: none; }
 .footer__inner { display: grid; gap: 2rem; }
 .logo--light { color: var(--ivory); display: inline-block; }
 .footer__slogan { font-family: var(--serif); font-style: italic; font-size: 1.2rem; margin-top: 1rem; }
-.footer h4 { color: var(--ivory); font-weight: 500; letter-spacing: .15em; text-transform: uppercase; font-size: .78rem; margin-bottom: .8rem; }
+.footer h3 { font-family: var(--sans); color: var(--ivory); font-weight: 500; letter-spacing: .15em; text-transform: uppercase; font-size: .78rem; margin-bottom: .8rem; }
 .footer a { text-decoration: none; transition: color .3s; }
 .footer a:hover { color: var(--gold-light); }
 .footer__copy { text-align: center; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.07); font-size: .8rem; }
