@@ -90,6 +90,13 @@ p + p { margin-top: 1rem; }
 .nav-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 .nav-open { overflow: hidden; }
 
+/* ===== Taalknop NL / EN ===== */
+.lang { margin-left: auto; margin-right: .35rem; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); position: relative; z-index: 3; transition: border-color .4s, background .4s; }
+.lang button { border: 0; background: none; color: var(--white); font: 500 .72rem/1 var(--sans); letter-spacing: .1em; padding: .45rem .6rem; border-radius: 999px; cursor: pointer; transition: background .3s, color .3s; min-width: 34px; }
+.lang button.is-active { background: var(--gold-light); color: var(--espresso); }
+.header.is-scrolled .lang, .nav-open .lang { border-color: var(--sand); background: rgba(255,255,255,.6); }
+.header.is-scrolled .lang button:not(.is-active), .nav-open .lang button:not(.is-active) { color: var(--espresso); }
+
 /* ===== Hero (mobile: full-screen portrait) ===== */
 .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: var(--white); overflow: hidden; background: var(--espresso); }
 .hero__visual { position: absolute; inset: 0; }
@@ -140,7 +147,7 @@ p + p { margin-top: 1rem; }
 /* ===== About ===== */
 .about__grid { display: grid; gap: 2.5rem; align-items: center; }
 .about__media { position: relative; }
-.about__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; border-radius: 200px 200px var(--radius) var(--radius); box-shadow: var(--shadow); }
+.about__media img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 35%; border-radius: 200px 200px var(--radius) var(--radius); box-shadow: var(--shadow); }
 .about__stamp { position: absolute; right: .5rem; bottom: 1.5rem; width: 110px; height: 110px; border-radius: 50%; background: var(--espresso); color: var(--ivory); display: grid; place-content: center; text-align: center; box-shadow: var(--shadow); animation: bob 5s ease-in-out infinite; }
 .about__stamp b { font-family: var(--serif); font-size: 1.4rem; color: var(--gold-light); font-weight: 500; }
 .about__stamp span { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; }
@@ -329,9 +336,11 @@ address a { color: var(--gold-light); text-decoration: none; }
   @keyframes ring { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
 
   .burger { display: none; }
-  .nav { position: static; flex-direction: row; gap: 2rem; background: none; clip-path: none; visibility: visible; transition: none; }
+  .nav { position: static; flex-direction: row; gap: 2rem; background: none; clip-path: none; visibility: visible; transition: none; margin-left: auto; }
+  .lang { margin-left: 1.4rem; margin-right: 0; }
   .footer { padding-bottom: 2rem; }
-  .nav a:not(.btn) { opacity: 1; transform: none; font-family: var(--sans); font-size: .92rem; color: var(--white); position: relative; }
+  .nav a:not(.btn) { opacity: 1; transform: none; font-family: var(--sans); font-size: .92rem; color: var(--white); position: relative; white-space: nowrap; }
+  .nav .btn, .logo { white-space: nowrap; }
   .nav a:not(.btn)::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 1px; background: var(--gold); transition: width .35s var(--ease); }
   .nav a:not(.btn):hover::after { width: 100%; }
   .header.is-scrolled .nav a:not(.btn) { color: var(--espresso); }
@@ -381,6 +390,17 @@ address a { color: var(--gold-light); text-decoration: none; }
   .visit__map, .visit__map iframe { min-height: 460px; }
   .footer { text-align: left; }
   .footer__inner { grid-template-columns: 1.5fr 1fr 1fr; }
+}
+
+/* ===== Kleinere laptops: navbar compacter ===== */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .header .container { width: 94%; }
+  .nav { gap: 1.05rem; }
+  .nav a:not(.btn) { font-size: .82rem; }
+  .nav .btn--small { padding: .55rem .95rem; font-size: .8rem; }
+  .lang { margin-left: .8rem; }
+  .lang button { padding: .4rem .5rem; min-width: 30px; }
+  .logo { font-size: 1.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

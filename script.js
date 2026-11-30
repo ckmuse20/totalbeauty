@@ -25,7 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const setMenu = (open) => {
     document.body.classList.toggle("nav-open", open);
     burger.setAttribute("aria-expanded", open);
-    burger.setAttribute("aria-label", open ? "Menu sluiten" : "Menu openen");
+    const T = window.TB_I18N ? window.TB_I18N.t : (nl) => nl;
+    burger.setAttribute("aria-label", open ? T("Menu sluiten", "Close menu") : T("Menu openen", "Open menu"));
   };
   burger.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
   $$(".nav a, .logo").forEach(a => a.addEventListener("click", () => setMenu(false)));
@@ -190,19 +191,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Live open/gesloten (Nederlandse tijd) */
   const schedule = { 0: null, 1: null, 2: ["09:00", "17:00"], 3: ["09:00", "13:00"], 4: ["09:00", "17:30"], 5: ["09:00", "17:30"], 6: ["09:00", "13:00"] };
-  const dayNames = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+  const dayNames = { nl: ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
   const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const updateStatus = () => {
+    const T = window.TB_I18N ? window.TB_I18N.t : (nl) => nl;
+    const L = window.TB_I18N && window.TB_I18N.lang === "en" ? "en" : "nl";
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
     const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.find(p => p.type === "weekday").value);
     const now = Number(parts.find(p => p.type === "hour").value) % 24 * 60 + Number(parts.find(p => p.type === "minute").value);
     $$("#hours tr").forEach(tr => tr.classList.toggle("is-today", Number(tr.dataset.day) === day));
     const status = $("#status"), text = $("#statusText"), today = schedule[day];
     status.classList.remove("is-open", "is-closed");
-    if (today && now >= toMin(today[0]) && now < toMin(today[1])) { status.classList.add("is-open"); text.textContent = `Nu geopend · tot ${today[1]}`; return; }
+    if (today && now >= toMin(today[0]) && now < toMin(today[1])) { status.classList.add("is-open"); text.textContent = T(`Nu geopend · tot ${today[1]}`, `Open now · until ${today[1]}`); return; }
     status.classList.add("is-closed");
-    if (today && now < toMin(today[0])) { text.textContent = `Nu gesloten · vandaag open om ${today[0]}`; return; }
-    for (let i = 1; i <= 7; i++) { const d = (day + i) % 7; if (schedule[d]) { text.textContent = `Nu gesloten · weer open ${i === 1 ? "morgen" : dayNames[d]} om ${schedule[d][0]}`; return; } }
+    if (today && now < toMin(today[0])) { text.textContent = T(`Nu gesloten · vandaag open om ${today[0]}`, `Closed now · opens today at ${today[0]}`); return; }
+    for (let i = 1; i <= 7; i++) { const d = (day + i) % 7; if (schedule[d]) { text.textContent = T(`Nu gesloten · weer open ${i === 1 ? "morgen" : dayNames.nl[d]} om ${schedule[d][0]}`, `Closed now · opens ${i === 1 ? "tomorrow" : dayNames.en[d]} at ${schedule[d][0]}`); return; } }
   };
+  document.addEventListener("langchange", () => { updateStatus(); setMenu(document.body.classList.contains("nav-open")); });
   updateStatus(); setInterval(updateStatus, 60000);
 });
