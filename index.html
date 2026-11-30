@@ -4,14 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#2b211c">
-  <link rel="preload" as="image" href="hero-1.jpg" imagesrcset="hero-1-m.jpg 640w, hero-1.jpg 1300w" imagesizes="(min-width: 960px) 46vw, 100vw" fetchpriority="high">
+  <link rel="preload" as="image" href="hero-1.jpg" imagesrcset="hero-1-m.jpg 828w, hero-1.jpg 1300w" imagesizes="(min-width: 960px) 46vw, 100vw" fetchpriority="high">
   <title>Total Beauty Enschede | Dameskapper &amp; Kleurspecialist – Gülsüm Kasaba</title>
   <meta name="description" content="Total Beauty Enschede – vrouwenkapsalon van Gülsüm Kasaba aan de Bentrotstraat 21-A. Knippen v.a. €17,50, kleuren, highlights, balayage, haarbotox, keratine, opsteken en bruidskapsels. Bekijk alle prijzen. Maak een afspraak via WhatsApp.">
   <meta property="og:title" content="Total Beauty Enschede – We create, we transform, we inspire!">
   <meta property="og:description" content="Dameskapper, Kleur- & Haarspecialist in Enschede.">
   <meta property="og:image" content="hero-1.jpg">
-  <link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -69,9 +67,9 @@
 <section class="hero">
   <div class="hero__visual" aria-hidden="true">
     <div class="hero__slides">
-      <img src="hero-1.jpg" srcset="hero-1-m.jpg 640w, hero-1.jpg 1300w" sizes="(min-width: 960px) 46vw, 100vw" alt="" class="is-active" fetchpriority="high" decoding="async">
-      <img src="hero-2.jpg" alt="" loading="lazy">
-      <img src="hero-3.jpg" alt="" loading="lazy">
+      <img src="hero-1.jpg" srcset="hero-1-m.jpg 828w, hero-1.jpg 1300w" sizes="(min-width: 960px) 46vw, 100vw" alt="" class="is-active" fetchpriority="high">
+      <img data-src="hero-2.jpg" alt="">
+      <img data-src="hero-3.jpg" alt="">
     </div>
     <div class="hero__dots"><button class="is-active" aria-label="Foto 1"></button><button aria-label="Foto 2"></button><button aria-label="Foto 3"></button></div>
     <div class="hero__chip hero__chip--a"><b>2.250+</b><span>transformaties</span></div>
@@ -241,9 +239,9 @@
       <a href="https://www.instagram.com/gul.totalbeauty/" class="btn btn--dark" target="_blank" rel="noopener">Meer transformaties op Instagram</a>
     </div>
     <div class="ba reveal reveal--img" id="ba">
-      <img src="na.jpg" alt="Na: blonde balayage" class="ba__img">
+      <img loading="lazy" src="na.jpg" alt="Na: blonde balayage" class="ba__img">
       <div class="ba__before" id="baBefore">
-        <img src="voor.jpg" alt="Voor de behandeling" class="ba__img">
+        <img loading="lazy" src="voor.jpg" alt="Voor de behandeling" class="ba__img">
       </div>
       <span class="ba__label ba__label--l">Voor</span><span class="ba__hint" id="baHint">← sleep →</span>
       <span class="ba__label ba__label--r">Na</span>
@@ -262,9 +260,9 @@
       <p>Echte klanten, echte resultaten – rechtstreeks uit de salon.</p>
     </div>
     <div class="reels__track">
-      <figure class="reel reveal"><video src="video-1.mp4" poster="video-1-poster.jpg" muted loop playsinline preload="none"></video><figcaption>“5 uur in de stoel, maar totally worth it ✨”</figcaption></figure>
-      <figure class="reel reveal"><video src="video-2.mp4" poster="video-2-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Beige blond transformatie</figcaption></figure>
-      <figure class="reel reveal"><video src="video-3.mp4" poster="video-3-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Feestkapsel &amp; styling</figcaption></figure>
+      <figure class="reel reveal"><video src="video-1.mp4" data-poster="video-1-poster.jpg" muted loop playsinline preload="none"></video><figcaption>“5 uur in de stoel, maar totally worth it ✨”</figcaption></figure>
+      <figure class="reel reveal"><video src="video-2.mp4" data-poster="video-2-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Beige blond transformatie</figcaption></figure>
+      <figure class="reel reveal"><video src="video-3.mp4" data-poster="video-3-poster.jpg" muted loop playsinline preload="none"></video><figcaption>Feestkapsel &amp; styling</figcaption></figure>
     </div>
     <div class="center reveal"><a href="https://www.instagram.com/gul.totalbeauty/reels/" class="btn btn--dark" target="_blank" rel="noopener">Meer video's op Instagram</a></div>
   </div>
@@ -440,7 +438,7 @@
 <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg><span>Afspraak maken</span></a>
 
 <script src="config.js?v=13"></script>
-<script src="script.js?v=15"></script>
+<script src="script.js?v=16"></script>
 <script src="i18n.js?v=13"></script>
 <script src="reviews.js?v=15"></script>
 </body>
