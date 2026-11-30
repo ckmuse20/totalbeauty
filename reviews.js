@@ -4,7 +4,7 @@
 (() => {
   const CFG = window.TB_CONFIG || {};
   const CACHE_KEY = "tb-reviews-v1";
-  const CACHE_MS = 6 * 60 * 60 * 1000; // 6 uur per bezoeker → weinig API-aanvragen
+  const CACHE_MS = 24 * 60 * 60 * 1000; // 1 keer per dag per bezoeker → weinig API-aanvragen
   const NEW_DAYS = 45;                   // reviews jonger dan dit krijgen het label "Nieuw"
   const T = (nl, en) => (window.TB_I18N && window.TB_I18N.lang === "en" ? en : nl);
 
