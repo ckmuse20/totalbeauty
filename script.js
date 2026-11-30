@@ -1,4 +1,9 @@
 /* ===== Total Beauty Enschede – script.js ===== */
+/* Bij verversen altijd bovenaan (voorpagina) beginnen, niet bij #over of de oude scrollpositie */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+window.scrollTo(0, 0);
+addEventListener("load", () => window.scrollTo(0, 0));
 document.addEventListener("DOMContentLoaded", () => {
   const reduce = false; // effecten altijd aan, ook bij Windows-instelling "animatie-effecten uit"
   const $ = (s, c = document) => c.querySelector(s);
