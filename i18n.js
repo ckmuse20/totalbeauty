@@ -27,7 +27,7 @@
     "Knippen & Föhnen": "Cut & Blow-dry",
     "transformaties op Instagram": "transformations on Instagram",
     "volgers": "followers",
-    "sterren op Infobel": "stars on Infobel", "sterren op Google": "stars on Google", "op Google": "on Google",
+    "sterren op Infobel": "stars on Infobel", "sterren op Google": "stars on Google", "op Google": "on Google", "Tik om te openen in Google Maps": "Tap to open in Google Maps",
     "erkend leerbedrijf": "accredited training salon",
     "Erkend": "Accredited",
     "leerbedrijf": "training salon",

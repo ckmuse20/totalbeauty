@@ -4,7 +4,7 @@
 (() => {
   const CFG = window.TB_CONFIG || {};
   const CACHE_KEY = "tb-reviews-v1";
-  const CACHE_MS = 24 * 60 * 60 * 1000; // 1 keer per dag per bezoeker → weinig API-aanvragen
+  const CACHE_MS = 60 * 60 * 1000; // 1 uur; Cloudflare bewaart Google-antwoord ook 1 uur, dus geen extra kosten
   const NEW_DAYS = 45;                   // reviews jonger dan dit krijgen het label "Nieuw"
   const T = (nl, en) => (window.TB_I18N && window.TB_I18N.lang === "en" ? en : nl);
 
@@ -103,5 +103,6 @@
 
   // direct ophalen: de Google-score staat ook in de hero en bij de cijfers.
   // Cloudflare bewaart het antwoord 1 uur, dus dit kost bijna geen Google-aanvragen.
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  const later = () => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500));
+  if (document.readyState === "complete") later(); else addEventListener("load", later);
 })();

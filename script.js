@@ -64,29 +64,38 @@ document.addEventListener("DOMContentLoaded", () => {
     w = (w + 1) % words.length; words[w].classList.add("is-in");
   }, 2200);
 
-  /* Gouden glinsters in de hero */
+  /* Gouden glinsters in de hero (één keer een gloei-sprite tekenen, daarna alleen kopiëren = veel lichter) */
   const cv = $("#sparkles");
   if (cv && !reduce) {
-    const ctx = cv.getContext("2d"); let parts = [], W, H;
-    const size = () => { const r = devicePixelRatio || 1; W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
-    size(); addEventListener("resize", size);
-    const n = innerWidth < 700 ? 28 : 55;
-    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, s: Math.random() * .35 + .1, p: Math.random() * Math.PI * 2 });
-    let visible = true;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
-    const tick = () => {
-      if (visible) {
-        ctx.clearRect(0, 0, W, H);
-        for (const q of parts) {
-          q.y -= q.s; q.p += .03; if (q.y < -5) { q.y = H + 5; q.x = Math.random() * W; }
-          const a = (Math.sin(q.p) + 1) / 2 * .8 + .1;
-          ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(236,211,166,${a})`; ctx.shadowColor = "rgba(236,211,166,.9)"; ctx.shadowBlur = 8; ctx.fill();
+    const startSparkles = () => {
+      const ctx = cv.getContext("2d"); let parts = [], W, H;
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const size = () => { W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      size(); addEventListener("resize", size);
+      const S = 32, spr = document.createElement("canvas"); spr.width = spr.height = S;
+      const sc = spr.getContext("2d"), gr = sc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, "rgba(255,240,210,1)"); gr.addColorStop(.18, "rgba(236,211,166,.95)"); gr.addColorStop(.45, "rgba(236,211,166,.25)"); gr.addColorStop(1, "rgba(236,211,166,0)");
+      sc.fillStyle = gr; sc.fillRect(0, 0, S, S);
+      const n = innerWidth < 700 ? 28 : 55;
+      for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, s: Math.random() * .35 + .1, p: Math.random() * Math.PI * 2 });
+      let visible = true;
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+      const tick = () => {
+        if (visible && !document.hidden) {
+          ctx.clearRect(0, 0, W, H);
+          for (const q of parts) {
+            q.y -= q.s; q.p += .03; if (q.y < -5) { q.y = H + 5; q.x = Math.random() * W; }
+            ctx.globalAlpha = (Math.sin(q.p) + 1) / 2 * .8 + .1;
+            const d = q.r * 7; ctx.drawImage(spr, q.x - d / 2, q.y - d / 2, d, d);
+          }
         }
-      }
-      requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
+      };
+      tick();
     };
-    tick();
+    // pas starten als de pagina klaar is, zodat de eerste weergave niet wordt vertraagd
+    const later = () => (window.requestIdleCallback ? requestIdleCallback(startSparkles, { timeout: 2500 }) : setTimeout(startSparkles, 1200));
+    if (document.readyState === "complete") later(); else addEventListener("load", later);
   }
 
   /* Reveal on scroll */
@@ -122,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     };
     addEventListener("scroll", () => { if (!pxTick) { pxTick = true; requestAnimationFrame(pxRun); } }, { passive: true });
-    pxRun();
+    requestAnimationFrame(pxRun);
   }
 
   /* Magnetische knoppen & parallax (alleen met muis) */
@@ -175,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const track = $("#reviewsTrack");
   const tr = (nl, en) => (window.TB_I18N ? window.TB_I18N.t(nl, en) : nl);
   const AUTO_MS = 5500, IDLE_MS = 9000;
-  let rcCards = [], rcDots = [], rcIdx = 0, rcTimer = null, rcIdle = null, rcInView = false, rcHover = false, rcPaused = false, rcScrollT = null;
+  let rcNear = false, rcCards = [], rcDots = [], rcIdx = 0, rcTimer = null, rcIdle = null, rcInView = false, rcHover = false, rcPaused = false, rcScrollT = null;
 
   const rcSetupMore = () => {
     rcCards.forEach(card => {
@@ -231,7 +240,8 @@ document.addEventListener("DOMContentLoaded", () => {
     rcCards.forEach((_, i) => { const d = document.createElement("span"); d.addEventListener("click", () => { rcGo(i); rcPauseFor(); }); dotsWrap.appendChild(d); });
     track.closest(".reviews__carousel").after(dotsWrap);
     rcDots = $$("span", dotsWrap);
-    rcSetupMore(); rcIdx = 0; track.scrollLeft = 0; rcSync(); rcTick();
+    rcIdx = 0; track.scrollLeft = 0; rcTick();
+    if (rcInView || rcNear) { rcSetupMore(); rcSync(); }
   };
 
   if (track) {
@@ -247,6 +257,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (next) next.addEventListener("click", () => rcGo(rcIdx + 1));
     }
     new IntersectionObserver(([e]) => { rcInView = e.isIntersecting; }, { threshold: .35 }).observe(track);
+    // "Lees meer" pas uitmeten als de reviews in de buurt komen (scheelt rekenwerk bij het laden)
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { rcNear = true; rcSetupMore(); rcSync(); o.disconnect(); } }, { rootMargin: "600px 0px" }).observe(track);
     let rcW = innerWidth;
     addEventListener("resize", () => { if (innerWidth === rcW) return; rcW = innerWidth; rcSetupMore(); rcGo(rcIdx, false); });
     document.addEventListener("langchange", () => rcSetupMore());
