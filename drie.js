@@ -11,7 +11,7 @@
   const bar = sec.querySelector(".salon3d__bar i");
   const N = 72;                       // aantal beelden per reeks
   const STOPS = [0, 23, 47, 71];      // beelden waar de kaartjes horen
-  const V = "1";
+  const V = "2";
 
   const progress = () => {
     const r = sec.getBoundingClientRect();

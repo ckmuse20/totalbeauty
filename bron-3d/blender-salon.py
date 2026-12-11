@@ -522,7 +522,7 @@ scene.cycles.transmission_bounces = 6
 scene.cycles.caustics_reflective = False
 scene.cycles.caustics_refractive = False
 scene.cycles.blur_glossy = 1.0
-r.resolution_x, r.resolution_y = (1280, 720) if MODE == "breed" else (540, 960)
+r.resolution_x, r.resolution_y = (1280, 720) if MODE == "breed" else (720, 1280)
 r.resolution_percentage = 100
 r.film_transparent = False
 try:
