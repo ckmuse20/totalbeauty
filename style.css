@@ -483,13 +483,11 @@ address a { color: var(--gold-light); text-decoration: none; }
 .salon3d { position: relative; height: 420vh; background: #f6efe6; }
 .salon3d__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .salon3d__stage, .salon3d__veil { position: absolute; inset: 0; }
-.salon3d__still, .salon3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.salon3d__still { opacity: 0; transition: opacity .8s var(--ease); }
-.salon3d__still.is-active { opacity: 1; }
-.salon3d__canvas { opacity: 0; transition: opacity .8s var(--ease); }
+.salon3d__poster, .salon3d__poster img, .salon3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.salon3d__poster img { object-fit: cover; }
+.salon3d__canvas { opacity: 0; transition: opacity .6s var(--ease); }
 .salon3d__canvas.is-ready { opacity: 1; }
-.salon3d.is-3d .salon3d__still { visibility: hidden; transition: none; }
-.salon3d__veil { pointer-events: none; background: linear-gradient(180deg, rgba(250, 246, 240, 0) 45%, rgba(250, 246, 240, .82) 88%); }
+.salon3d__veil { pointer-events: none; background: linear-gradient(180deg, rgba(250, 246, 240, 0) 55%, rgba(250, 246, 240, .6) 92%); }
 .salon3d__cards { position: absolute; left: 0; right: 0; bottom: calc(6.2rem + env(safe-area-inset-bottom)); display: grid; align-items: end; }
 .salon3d__card { grid-area: 1 / 1; align-self: end; max-width: 30rem; padding: 1.4rem 1.5rem 1.5rem; border-radius: var(--radius); background: rgba(250, 246, 240, .9); box-shadow: var(--shadow); opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
 .salon3d__card.is-active { opacity: 1; transform: none; pointer-events: auto; }
@@ -501,6 +499,6 @@ address a { color: var(--gold-light); text-decoration: none; }
 @media (min-width: 960px) {
   .salon3d__cards { bottom: auto; top: 50%; transform: translateY(-50%); align-items: center; }
   .salon3d__card { align-self: center; }
-  .salon3d__veil { background: linear-gradient(90deg, rgba(250, 246, 240, .7) 0%, rgba(250, 246, 240, 0) 45%); }
+  .salon3d__veil { background: linear-gradient(90deg, rgba(250, 246, 240, .35) 0%, rgba(250, 246, 240, 0) 40%); }
 }
-@media (prefers-reduced-motion: reduce) { .salon3d__still, .salon3d__card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .salon3d__canvas, .salon3d__card { transition: none; } }

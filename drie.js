@@ -1,15 +1,17 @@
 /* Total Beauty – 3D-rondleiding door de salon (scroll-animatie).
-   Dit bestandje is klein: het regelt de tekstkaartjes en de foto's per stop.
-   De 3D-motor (drie-motor.js) wordt pas geladen als de sectie bijna in beeld is,
-   en alleen op toestellen die het aankunnen. Anders blijven de foto's staan. */
+   De beelden zijn vooraf fotorealistisch gerenderd in Blender (Cycles). Tijdens het scrollen
+   tonen we steeds het juiste beeld op een canvas.
+   Zo ziet het er "echt" uit en hoeft de telefoon niets in 3D te rekenen. */
 (() => {
   const sec = document.getElementById("rondleiding");
   if (!sec) return;
   const stage = sec.querySelector(".salon3d__stage");
+  const poster = sec.querySelector(".salon3d__poster");
   const cards = [...sec.querySelectorAll(".salon3d__card")];
-  const stills = [...sec.querySelectorAll(".salon3d__still")];
   const bar = sec.querySelector(".salon3d__bar i");
-  const N = cards.length;
+  const N = 72;                       // aantal beelden per reeks
+  const STOPS = [0, 23, 47, 71];      // beelden waar de kaartjes horen
+  const V = "1";
 
   const progress = () => {
     const r = sec.getBoundingClientRect();
@@ -17,47 +19,136 @@
     return run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
   };
 
+  // ---- kaartjes + voortgangsbalk
   let active = -1;
-  function update() {
-    const p = progress();
-    const i = Math.min(N - 1, Math.round(p * (N - 1)));
+  function cardsUpdate(p) {
+    const i = Math.min(cards.length - 1, Math.round(p * (cards.length - 1)));
     if (bar) bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     if (i === active) return;
     active = i;
     cards.forEach((c, k) => c.classList.toggle("is-active", k === i));
-    stills.forEach((s, k) => {
-      s.classList.toggle("is-active", k === i);
-      if (Math.abs(k - i) <= 1 && s.dataset.src) { s.src = s.dataset.src; s.removeAttribute("data-src"); }
-    });
   }
-  let ticking = false;
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, { passive: true });
-  update();
 
-  // ---- 3D alleen op toestellen die het aankunnen
-  if (!("IntersectionObserver" in window)) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // ---- beeldreeks
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const c = navigator.connection;
-  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
-  if ((navigator.deviceMemory && navigator.deviceMemory < 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return;
+  const light = reduce || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
+  const set = () => (innerWidth / innerHeight < 0.85 ? "staand" : "breed");
+  let kind = set();
+  const canvas = document.createElement("canvas");
+  canvas.className = "salon3d__canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let imgs = [], started = false, gen = 0;
 
+  const src = (k, i) => "3d/" + k + "/" + String(i + 1).padStart(3, "0") + ".webp?v=" + V;
+
+  function load(order) {
+    const g = gen;
+    let n = 0;
+    const next = () => {
+      if (g !== gen) return;
+      if (n >= order.length) return;
+      const i = order[n++];
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => {
+        if (g !== gen) return;
+        imgs[i] = im;
+        if (Math.abs(i - cur * (N - 1)) < 4 || shown === -1) draw(true);
+        next();
+      };
+      im.onerror = next;
+      im.src = src(kind, i);
+    };
+    for (let k = 0; k < 4; k++) next(); // 4 tegelijk
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    gen++;
+    imgs = new Array(N);
+    shown = -1;
+    if (!canvas.isConnected) stage.appendChild(canvas);
+    resize();
+    // eerst de stops, dan grof naar fijn: zo is er snel iets te zien en wordt het steeds vloeiender
+    const order = [...STOPS];
+    if (!light) for (const step of [8, 4, 2, 1]) for (let i = 0; i < N; i += step) if (!order.includes(i)) order.push(i);
+    load(order);
+  }
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    draw(true);
+  }
+
+  function nearest(i) {
+    for (let d = 0; d < N; d++) {
+      if (i - d >= 0 && imgs[i - d]) return i - d;
+      if (i + d < N && imgs[i + d]) return i + d;
+    }
+    return -1;
+  }
+
+  function cover(im, alpha) {
+    const cw = canvas.width, ch = canvas.height;
+    const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  let cur = 0, shown = -1;
+  function draw(force) {
+    if (!started) return;
+    let f = cur * (N - 1);
+    if (light) f = STOPS.reduce((a, s) => (Math.abs(s - f) < Math.abs(a - f) ? s : a), 0);
+    // altijd één scherp beeld (overvloeien gaf dubbele beelden bij snelle camerabewegingen)
+    const a = nearest(Math.round(f));
+    if (a < 0) return;
+    if (!force && a === shown) return;
+    shown = a;
+    cover(imgs[a], 1);
+    if (!canvas.classList.contains("is-ready")) {
+      canvas.classList.add("is-ready");
+      if (poster) setTimeout(() => { poster.style.visibility = "hidden"; }, 600);
+    }
+  }
+
+  // zacht meebewegen met de scroll
+  let target = 0, raf = 0;
+  function tick() {
+    raf = 0;
+    const d = target - cur;
+    cur = Math.abs(d) < 0.0005 ? target : cur + d * (reduce ? 1 : 0.2);
+    draw(false);
+    if (cur !== target) raf = requestAnimationFrame(tick);
+  }
+  function onScroll() {
+    const p = progress();
+    cardsUpdate(p);
+    target = p;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", () => {
+    if (!started) return;
+    const k = set();
+    if (k !== kind) { kind = k; started = false; start(); } else resize();
+  }, { passive: true });
+  cardsUpdate(progress());
+
+  // pas na het laden én de eerste scroll/aanraking beginnen, als de sectie in de buurt komt
+  if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(es => {
-    if (!es.some(e => e.isIntersecting)) return;
-    io.disconnect();
-    const t = document.createElement("canvas");
-    const gl = t.getContext("webgl2");
-    if (!gl) return;
-    const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
-    import("./drie-motor.js?v=2")
-      .then(m => m.start(stage, progress))
-      .then(api => { sec.classList.add("is-3d"); api.show(); })
-      .catch(() => {});
-  }, { rootMargin: "600px 0px" });
-  // pas na het laden én de eerste echte scroll/aanraking: de eerste weergave blijft zo snel
-  const arm = () => {
-    removeEventListener("scroll", arm); removeEventListener("touchstart", arm); removeEventListener("wheel", arm);
-    io.observe(sec);
-  };
-  const wait = () => { addEventListener("scroll", arm, { passive: true, once: true }); addEventListener("touchstart", arm, { passive: true, once: true }); addEventListener("wheel", arm, { passive: true, once: true }); };
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); onScroll(); }
+  }, { rootMargin: "120% 0px" });
+  const EV = ["scroll", "touchstart", "wheel", "keydown"];
+  const arm = () => { EV.forEach(e => removeEventListener(e, arm)); io.observe(sec); };
+  const wait = () => EV.forEach(e => addEventListener(e, arm, { passive: true }));
   if (document.readyState === "complete") wait(); else addEventListener("load", wait, { once: true });
 })();
