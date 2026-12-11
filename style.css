@@ -453,3 +453,28 @@ address a { color: var(--gold-light); text-decoration: none; }
 
 /* Snelheid: secties onder de vouw pas opbouwen als ze bijna in beeld komen */
 .section.about, .section.transform, .section.reels, .section.gallery, .section.reviews, .section.visit, .section.faq, .footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* ===== Kaart pas laden na klik (AVG) ===== */
+.map-consent { position: relative; z-index: 1; height: 100%; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 2rem 1.5rem; text-align: center; background: #efe6da; color: var(--text); }
+.map-consent svg { width: 44px; height: 44px; fill: var(--gold-dark); }
+.map-consent p { font-family: var(--serif); font-size: 1.3rem; }
+.map-consent small { max-width: 34ch; font-size: .78rem; line-height: 1.5; opacity: .8; }
+.map-consent small a { color: var(--gold-dark); }
+@media (min-width: 960px) { .map-consent { min-height: 460px; } }
+.footer__copy a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== Privacyverklaring ===== */
+.legal-page { padding-bottom: 0; }
+.legal-head { background: #2b211c; padding: 1.4rem 0; }
+.legal { max-width: 760px; padding: 2.5rem 0 4rem; }
+.legal h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); margin-bottom: .3rem; }
+.legal h2 { font-size: 1.8rem; margin: 2.4rem 0 .6rem; }
+.legal h3 { font-size: 1.3rem; margin: 1.6rem 0 .4rem; }
+.legal p, .legal ul { margin-bottom: 1rem; }
+.legal ul { padding-left: 1.3rem; }
+.legal a { color: var(--gold-dark); }
+.legal strong { font-weight: 500; }
+.legal__date { font-size: .85rem; opacity: .7; }
+.legal__back a { text-decoration: none; font-size: .9rem; }
+.footer--legal { padding: 1rem 0 2rem; }
+.footer--legal .footer__copy { margin-top: 0; border-top: 0; }

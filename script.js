@@ -11,6 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("#year").textContent = new Date().getFullYear();
 
+  /* Google Maps pas laden na klik (AVG) */
+  const mapBox = $("#mapConsent"), mapBtn = $("#mapLoad");
+  if (mapBox && mapBtn) mapBtn.addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.title = "Kaart Total Beauty Enschede"; f.src = mapBox.dataset.src;
+    f.referrerPolicy = "no-referrer-when-downgrade"; f.allowFullscreen = true;
+    mapBox.replaceWith(f);
+  });
+
   /* Header, scroll-progress & mobiele actiebalk */
   const header = $(".header"), progress = $("#progress"), mbar = $(".mbar");
   const onScroll = () => {
