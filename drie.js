@@ -9,9 +9,9 @@
   const poster = sec.querySelector(".salon3d__poster");
   const cards = [...sec.querySelectorAll(".salon3d__card")];
   const bar = sec.querySelector(".salon3d__bar i");
-  const N = 72;                       // aantal beelden per reeks
-  const STOPS = [0, 23, 47, 71];      // beelden waar de kaartjes horen
-  const V = "2";
+  const N = 143;                      // aantal beelden per reeks
+  const STOPS = [0, 46, 94, 142];     // beelden waar de kaartjes horen
+  const V = "3";
 
   const progress = () => {
     const r = sec.getBoundingClientRect();
@@ -22,7 +22,10 @@
   // ---- kaartjes + voortgangsbalk
   let active = -1;
   function cardsUpdate(p) {
-    const i = Math.min(cards.length - 1, Math.round(p * (cards.length - 1)));
+    // kaartje alleen rond een stop tonen, daartussen is de hele salon in beeld
+    const f = p * (N - 1);
+    let i = -1;
+    STOPS.forEach((s, k) => { if (Math.abs(f - s) < (k === 0 || k === STOPS.length - 1 ? 16 : 10)) i = k; });
     if (bar) bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     if (i === active) return;
     active = i;
@@ -61,7 +64,7 @@
       im.onerror = next;
       im.src = src(kind, i);
     };
-    for (let k = 0; k < 4; k++) next(); // 4 tegelijk
+    for (let k = 0; k < 6; k++) next(); // 6 tegelijk
   }
 
   function start() {
@@ -74,7 +77,7 @@
     resize();
     // eerst de stops, dan grof naar fijn: zo is er snel iets te zien en wordt het steeds vloeiender
     const order = [...STOPS];
-    if (!light) for (const step of [8, 4, 2, 1]) for (let i = 0; i < N; i += step) if (!order.includes(i)) order.push(i);
+    if (!light) for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += step) if (!order.includes(i)) order.push(i);
     load(order);
   }
 
@@ -107,12 +110,17 @@
     if (!started) return;
     let f = cur * (N - 1);
     if (light) f = STOPS.reduce((a, s) => (Math.abs(s - f) < Math.abs(a - f) ? s : a), 0);
-    // altijd één scherp beeld (overvloeien gaf dubbele beelden bij snelle camerabewegingen)
-    const a = nearest(Math.round(f));
+    // vloeiend: tussen twee opeenvolgende beelden zacht overvloeien
+    const i0 = Math.floor(f), t = f - i0;
+    const a = nearest(i0);
     if (a < 0) return;
-    if (!force && a === shown) return;
-    shown = a;
+    const b = a === i0 && i0 + 1 < N && imgs[i0 + 1] ? i0 + 1 : -1;
+    const key = b > 0 ? a + t.toFixed(2) : String(a);
+    if (!force && key === shown) return;
+    shown = key;
     cover(imgs[a], 1);
+    if (b > 0 && t > 0.02) cover(imgs[b], t);
+    ctx.globalAlpha = 1;
     if (!canvas.classList.contains("is-ready")) {
       canvas.classList.add("is-ready");
       if (poster) setTimeout(() => { poster.style.visibility = "hidden"; }, 600);
@@ -124,7 +132,7 @@
   function tick() {
     raf = 0;
     const d = target - cur;
-    cur = Math.abs(d) < 0.0005 ? target : cur + d * (reduce ? 1 : 0.2);
+    cur = Math.abs(d) < 0.0002 ? target : cur + d * (reduce ? 1 : 0.3);
     draw(false);
     if (cur !== target) raf = requestAnimationFrame(tick);
   }

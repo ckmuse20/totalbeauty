@@ -312,6 +312,15 @@ for sx in (-1, 1):
     box("tussenwand", WALL_ACC, (4.45, 0.4, H), (sx * 3.775, YA, H / 2), bevel=0.0)
 box("boven_boog", WALL_ACC, (3.1, 0.4, H - 3.6), (0, YA, 3.6 + (H - 3.6) / 2), bevel=0.0)
 slab("boogvulling_l", WALL_ACC, [(-1.55, 0), (-1.55, 3.6), (-1.5, 3.6), (-1.5, 0)], 0.4, (0, YA, 0), bevel=0)
+# zwikken: muur tussen de ronding van de boog en de rechthoekige opening (geen open hoekjes)
+for sx in (-1, 1):
+    Ro, zc = 1.30 + 0.26, 3.45 + 0.26 - 1.56
+    curve = [(sx * Ro * math.cos(math.radians(d)), min(3.66, zc + Ro * math.sin(math.radians(d)))) for d in range(0, 91, 3)]
+    pts = [(sx * 1.6, zc - 0.05), (sx * 1.6, 3.66)] + curve[::-1][:-1] + [curve[0]]
+    pts = [(sx * 1.6, zc - 0.05), (sx * 1.6, 3.66), (0.0, 3.66)] + [p for p in curve[::-1] if abs(p[0]) > 1e-4]
+    if sx < 0:
+        pts = pts[::-1]
+    slab("zwik", WALL_ACC, pts, 0.42, (0, YA, 0), bevel=0)
 # de doorgang zelf: boog in lijstwerk + goudrand
 arch_frame("boog", TRIM, 2.6, 3.45, 0.26, 0.5, (0, YA, 0))
 arch_frame("boog_goud", GOLD, 2.62, 3.46, 0.025, 0.52, (0, YA, 0))
