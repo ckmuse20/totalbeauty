@@ -173,7 +173,11 @@
     "Volg ons": "Follow us",
     "★ Schrijf een review": "★ Write a review",
     "Bellen": "Call",
-    "Route": "Directions"
+    "Route": "Directions",
+    "Kaart laden": "Load map",
+    "Bij het laden van de kaart maakt Google Maps contact met Google en kan Google cookies plaatsen. Meer in onze": "Loading the map connects to Google, and Google may set cookies. More in our",
+    "privacyverklaring": "privacy statement (Dutch)",
+    "Privacyverklaring": "Privacy statement"
   };
   EN["Behandelingen & prijzen"] = "Treatments & prices";
 
