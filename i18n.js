@@ -175,6 +175,7 @@
     "Bellen": "Call",
     "Route": "Directions",
     "Kaart laden": "Load map",
+    "Bel ons het liefst. Lukt bellen echt niet? Mail dan naar": "We prefer a phone call. Can't call? Email us at",
     "Bij het laden van de kaart maakt Google Maps contact met Google en kan Google cookies plaatsen. Meer in onze": "Loading the map connects to Google, and Google may set cookies. More in our",
     "privacyverklaring": "privacy statement (Dutch)",
     "Privacyverklaring": "Privacy statement"
