@@ -85,8 +85,8 @@
     "Opsteken + make-up": "Updo + make-up",
     "Alle prijzen zijn": "All prices are",
     "vanaf": "starting",
-    "-prijzen (v.a.) en hangen af van de lengte en dikte van je haar en de behandeling. Twijfel je? Stuur een foto via WhatsApp voor een prijsindicatie.":
-      " prices (from) and depend on the length and thickness of your hair and the treatment. Not sure? Send a photo via WhatsApp for a price estimate.",
+    "-prijzen (v.a.) en hangen af van de lengte en dikte van je haar en de behandeling. Twijfel je? Stuur een foto via WhatsApp voor een prijsindicatie. Alle prijzen zijn inclusief btw.":
+      " prices (from) and depend on the length and thickness of your hair and the treatment. Not sure? Send a photo via WhatsApp for a price estimate. All prices include VAT.",
     // voor & na
     "Zie het verschil met je": "See the difference with your",
     "eigen ogen": "own eyes",
