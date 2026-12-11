@@ -35,7 +35,9 @@
   // ---- beeldreeks
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const c = navigator.connection;
-  const light = reduce || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
+  // "minder beweging" (bijv. Windows: animatie-effecten uit) laat de rondleiding gewoon werken:
+  // het beeld beweegt alleen als je zelf scrolt. Alleen bij databesparing laden we 4 beelden.
+  const light = !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
   const set = () => (innerWidth / innerHeight < 0.85 ? "staand" : "breed");
   let kind = set();
   const canvas = document.createElement("canvas");
