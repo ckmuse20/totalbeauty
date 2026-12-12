@@ -154,6 +154,8 @@
     "“Altijd gezellig en veel aandacht voor de klant.”": "“Always a pleasant atmosphere and lots of attention for the client.”",
     "Ben jij ook geholpen door Gülsüm? Laat het anderen weten!": "Were you helped by Gülsüm too? Let others know!",
     "Schrijf een review op Google": "Write a review on Google",
+    "De Google-score is het gemiddelde van alle reviews op Google. Hierboven staat een selectie: de nieuwste reviews met 4 of 5 sterren, precies zoals klanten ze zelf op Google schreven. Wij passen reviews niet aan en controleren niet zelf of iedere schrijver klant was; reviews en score komen rechtstreeks van Google.":
+      "The Google score is the average of all reviews on Google. Above is a selection: the latest 4- and 5-star reviews, exactly as customers wrote them on Google. We do not edit reviews and do not check ourselves whether every writer was a customer; reviews and score come straight from Google.",
     // bezoek
     "Bezoek ons": "Visit us",
     "Openingstijden &": "Opening hours &",
