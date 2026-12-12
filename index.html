@@ -14,7 +14,7 @@
   <link rel="icon" href="favicon.ico?v=2" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="style.min.css?v=22">
+  <link rel="stylesheet" href="style.min.css?v=29">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -104,10 +104,53 @@
 <!-- ========== STATS ========== -->
 <section class="stats">
   <div class="container stats__grid">
-    <div class="stat reveal"><b data-count="2250">0</b><span>transformaties op Instagram</span></div>
-    <div class="stat reveal"><b data-count="2130">0</b><span>volgers</span></div>
-    <div class="stat reveal"><b data-count="4.5" data-decimals="1" id="statGoogle">0</b><span>sterren op Google</span></div>
+    <div class="stat reveal"><b data-count="2250">2.250+</b><span>transformaties op Instagram</span></div>
+    <div class="stat reveal"><b data-count="2130">2.130+</b><span>volgers</span></div>
+    <div class="stat reveal"><b data-count="4.5" data-decimals="1" id="statGoogle">4,5</b><span>sterren op Google</span></div>
     <div class="stat reveal"><b>✦</b><span>erkend leerbedrijf</span></div>
+  </div>
+</section>
+
+<!-- ========== 3D-RONDLEIDING ========== -->
+<section class="salon3d" id="rondleiding" aria-label="Rondleiding door de salon">
+  <div class="salon3d__sticky">
+    <div class="salon3d__stage">
+      <picture class="salon3d__poster">
+        <source media="(max-width: 767px)" srcset="3d/start-staand.webp?v=3" width="720" height="1280">
+        <img src="3d/start-breed.webp?v=3" alt="" width="1280" height="720" loading="lazy" decoding="async">
+      </picture>
+    </div>
+      <div class="salon3d__cards">
+        <article class="salon3d__card is-active">
+          <p class="eyebrow">Welkom</p>
+          <h2>Stap binnen bij <em>Total Beauty</em></h2>
+          <p>Pak een kopje koffie in onze zithoek en voel je direct thuis.</p>
+        </article>
+        <article class="salon3d__card">
+          <p class="eyebrow">Diensten</p>
+          <h2>Knippen, kleuren &amp; <em>balayage</em></h2>
+          <p>Persoonlijk haaradvies en vakmanschap op maat.</p>
+          <a href="#behandelingen" class="btn btn--dark">Bekijk prijzen</a>
+        </article>
+        <article class="salon3d__card">
+          <p class="eyebrow">Kwaliteit</p>
+          <h2>Ontspanning &amp; <em>verzorging</em></h2>
+          <p>Van luxe haarbotox tot keratine voor gezond, glanzend haar.</p>
+          <a href="#over" class="btn btn--dark">Over Gülsüm</a>
+        </article>
+        <article class="salon3d__card">
+          <p class="eyebrow">Contact</p>
+          <h2>Maak je <em>afspraak</em></h2>
+          <p>Bentrotstraat 21-A, Enschede — tot snel in de stoel!</p>
+          <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="btn btn--gold" target="_blank" rel="noopener">Afspraak via WhatsApp</a>
+        </article>
+      </div>
+      <div class="salon3d__nav">
+        <button type="button" class="salon3d__btn" data-stop="prev" disabled><span aria-hidden="true">‹</span> Vorige stop</button>
+        <span class="salon3d__count" aria-live="polite" data-no-i18n><b>1</b> / 4</span>
+        <button type="button" class="salon3d__btn" data-stop="next">Volgende stop <span aria-hidden="true">›</span></button>
+        <div class="salon3d__bar" aria-hidden="true"><i></i></div>
+      </div>
   </div>
 </section>
 
@@ -433,7 +476,7 @@
     </div>
   </div>
   <p class="footer__copy">© <span id="year"></span> Total Beauty Enschede (eenmanszaak) · Gülsüm Kasaba · Bentrotstraat 21-A, 7531 AA Enschede<br>
-    <span class="footer__kvk">KvK 08154425 · </span><!-- btw-id invullen en "hidden" weghalen --><span class="footer__btw" hidden>Btw-id BTW_ID · </span><a href="privacy.html">Privacyverklaring</a></p>
+    <span class="footer__kvk">KvK 08154425 · </span><!-- btw-id: zodra bekend hier toevoegen als <span class="footer__btw">Btw-id NL… · </span> --><a href="privacy.html">Privacyverklaring</a></p>
 </footer>
 
 
@@ -448,8 +491,9 @@
 <a href="https://wa.me/31614369018?text=Hoi%20G%C3%BCls%C3%BCm%2C%20ik%20wil%20graag%20een%20afspraak%20maken%20bij%20Total%20Beauty%20Enschede." class="wa-float" target="_blank" rel="noopener" aria-label="Afspraak maken via WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.7.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.6-.1 1.2z"/></svg><span>Afspraak maken</span></a>
 
 <script src="config.js?v=13" defer></script>
-<script src="script.js?v=20" defer></script>
-<script src="i18n.js?v=17" defer></script>
+<script src="script.js?v=21" defer></script>
+<script src="i18n.js?v=19" defer></script>
 <script src="reviews.js?v=17" defer></script>
+<script src="drie.js?v=11" defer></script>
 </body>
 </html>

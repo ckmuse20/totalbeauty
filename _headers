@@ -36,3 +36,9 @@
 
 /README.md
   X-Robots-Tag: noindex
+
+/*.glb
+  Cache-Control: public, max-age=2592000
+
+/bron-3d/*
+  X-Robots-Tag: noindex
