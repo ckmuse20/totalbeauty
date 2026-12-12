@@ -6,14 +6,14 @@ import {
   RepeatWrapping, CatmullRomCurve3, HemisphereLight, MathUtils, DoubleSide, LinearMipmapLinearFilter
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { BufferGeometry, Float32BufferAttribute } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { BufferGeometry, Float32BufferAttribute, BufferAttribute, Mesh, Group } from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const V = "4";
+const V = "5";
 const BASE = "3d/";
 const LM_SCALE = 4;            // zie lm2img.py: lightmap = (licht / 4) ^ (1/2.2)
 
@@ -65,10 +65,11 @@ export function createSalon(canvas, opts = {}) {
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = false;           // schaduwen zitten al in de gebakken lightmap
   renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;        // niets beweegt: nooit schaduwen herberekenen
 
   const scene = new Scene();
   scene.background = new Color(0xeae7e2);
-  const camera = new PerspectiveCamera(45, 1, 0.1, 40);
+  const camera = new PerspectiveCamera(45, 1, 0.2, 40);
   const paths = [makePath(false), makePath(true)];
   const P = new Vector3(), L = new Vector3();
   let mobile = false, ready = false, progress = 0;
@@ -101,7 +102,7 @@ export function createSalon(canvas, opts = {}) {
   T.Blad.flipY = false;
 
   const mirrors = [];
-  let refl = null;
+  let refl = null, mirrorMat = null;
   const cache = new Map();
   function material(m, baked) {
     const key = (m.name || "") + (baked ? "|b" : "");
@@ -139,21 +140,20 @@ export function createSalon(canvas, opts = {}) {
       o.matrixAutoUpdate = false; o.updateMatrix();
     });
     scene.add(gltf.scene);
-    // echte spiegels: één reflectie voor alle 4 (ze hangen in hetzelfde vlak), alleen als ze in beeld zijn
+    // spiegels: vlak ruim vóór de lijst (lijst-voorkant x = 0.052), glanzend materiaal met een
+    // omgevingsbeeld dat één keer bij het laden wordt gemaakt (geen extra render per frame, nooit zwart)
     mirrors.forEach(o => { if (!Array.isArray(o.material)) o.visible = false; });
-    const pos = [], idx = [];
+    const pos = [], idx = [], nrm = [];
     for (const y of [3.2, 4.5, 5.8, 7.1]) {
-      const k = pos.length / 3, u0 = y - 0.39, u1 = y + 0.39, v0 = 0.86, v1 = 2.44;
-      pos.push(u0, v0, 0, u1, v0, 0, u1, v1, 0, u0, v1, 0);
+      const k = pos.length / 3, y0 = y - 0.39, y1 = y + 0.39, z0 = 0.86, z1 = 2.44;
+      for (const [yy, zz] of [[y0, z0], [y1, z0], [y1, z1], [y0, z1]]) { pos.push(0.078, zz, -yy); nrm.push(1, 0, 0); }
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
-    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const w = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5) * 0.6), h = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5) * 0.6);
-    refl = new Reflector(g, { textureWidth: w, textureHeight: h, color: 0x8c8884, clipBias: 0.003 });
-    refl.material.polygonOffset = true; refl.material.polygonOffsetFactor = -1; refl.material.polygonOffsetUnits = -1;
-    // ruim vóór de lijst (lijst-voorkant op x = 0.052), geen z-fighting
-    refl.position.set(0.078, 0, 0); refl.rotation.y = Math.PI / 2;
+    const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new Float32BufferAttribute(nrm, 3)); g.setIndex(idx);
+    mirrorMat = new MeshStandardMaterial({ color: 0xebe6de, metalness: 1, roughness: 0.04, name: "Spiegelglas" });
+    refl = new Mesh(g, mirrorMat);
     scene.add(refl);
+    mergeStatic(gltf.scene);
     scene.updateMatrixWorld(true);
     return new Promise(res => {
       // wachten tot lightmap en texturen binnen zijn, dan één keer de omgeving vastleggen (voor spiegels en metaal)
@@ -164,8 +164,11 @@ export function createSalon(canvas, opts = {}) {
     const pmrem = new PMREMGenerator(renderer);
     if (refl) refl.visible = false;
     const env = pmrem.fromScene(scene, 0, 0.05, 30, { position: b(3.6, 4.5, 1.55), size: 256 });
+    // apart, scherper omgevingsbeeld voor de spiegels, vastgelegd vóór de kappersplekken
+    const mirrorEnv = pmrem.fromScene(scene, 0, 0.05, 30, { position: b(1.4, 5.15, 1.6), size: 512 });
     if (refl) refl.visible = true;
     pmrem.dispose();
+    if (mirrorMat) { mirrorMat.envMap = mirrorEnv.texture; mirrorMat.needsUpdate = true; }
     scene.environment = env.texture;
     ready = true;
     resize();
@@ -194,6 +197,42 @@ export function createSalon(canvas, opts = {}) {
     return sum / n;
   }
 
+  // alle vaste objecten per materiaal samenvoegen: van ~300 naar ~40 draw-calls
+  function toFloat(attr) {
+    if (attr.array instanceof Float32Array && !attr.isInterleavedBufferAttribute) return attr;
+    const n = attr.count, sz = attr.itemSize, out = new Float32Array(n * sz);
+    for (let i = 0; i < n; i++) for (let c = 0; c < sz; c++) out[i * sz + c] = attr.getComponent ? attr.getComponent(i, c) : [attr.getX(i), attr.getY(i), attr.getZ(i), attr.getW(i)][c];
+    return new BufferAttribute(out, sz);
+  }
+  function mergeStatic(root) {
+    root.updateMatrixWorld(true);
+    const groups = new Map(), drop = [];
+    root.traverse(o => {
+      if (!o.isMesh || !o.visible || Array.isArray(o.material)) return;
+      const names = Object.keys(o.geometry.attributes).sort().join(",");
+      const key = o.material.uuid + "|" + names;
+      if (!groups.has(key)) groups.set(key, { mat: o.material, list: [] });
+      groups.get(key).list.push(o);
+    });
+    const out = new Group(); out.name = "samengevoegd";
+    for (const { mat, list } of groups.values()) {
+      if (list.length < 2) continue;
+      const geoms = list.map(o => {
+        let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const n of Object.keys(g.attributes)) g.setAttribute(n, toFloat(g.attributes[n]));
+        g.applyMatrix4(o.matrixWorld);
+        return g;
+      });
+      const merged = mergeGeometries(geoms, false);
+      geoms.forEach(g => g.dispose());
+      if (!merged) continue;
+      const m = new Mesh(merged, mat); m.matrixAutoUpdate = false; out.add(m);
+      list.forEach(o => drop.push(o));
+    }
+    drop.forEach(o => { o.parent.remove(o); o.geometry.dispose(); });
+    scene.add(out);
+  }
+
   function updateResponsiveCamera() {
     const w = canvas.clientWidth || canvas.parentElement.clientWidth, h = canvas.clientHeight || canvas.parentElement.clientHeight;
     mobile = innerWidth < 768;
@@ -204,9 +243,11 @@ export function createSalon(canvas, opts = {}) {
 
   function resize() {
     const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    // max 1.5x en hooguit ~2.3 miljoen pixels (grote laptopschermen)
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (w * h * dpr * dpr > 2.3e6) dpr = Math.max(1, Math.sqrt(2.3e6 / (w * h)));
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    if (refl) refl.getRenderTarget().setSize(Math.round(w * renderer.getPixelRatio() * 0.6), Math.round(h * renderer.getPixelRatio() * 0.6));
     updateResponsiveCamera();
     render();
   }
@@ -214,7 +255,7 @@ export function createSalon(canvas, opts = {}) {
   let target = 0, raf = 0, last = 0;
   function tick(now) {
     raf = 0;
-    const k = 1 - Math.pow(1 - 0.08, Math.min(4, (now - last) / 16.67)); last = now;
+    const k = Math.min(1, ((now - last) / 1000) * 8); last = now;   // frame-onafhankelijke demping
     progress += (target - progress) * k;
     if (Math.abs(target - progress) < 0.0002) progress = target;
     render();
