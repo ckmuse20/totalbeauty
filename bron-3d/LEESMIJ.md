@@ -16,3 +16,14 @@ gebakken in een lightmap, zodat het er realistisch uitziet en ook op een telefoo
 7. `?v=` ophogen (V in rondleiding.js, `drie-motor.js?v=` in drie.js, `drie.js?v=` in index.html).
 
 Camerapad en stops staan bovenin `rondleiding.js` (KEYS/STOPS, Blender-coördinaten in meters).
+
+## Lichtkaart opvullen (tegen zwarte randjes)
+Na het bakken: `python3 lightmap-opvullen.py lightmap.npy lm_fill.npy`, daarna pas ontruisen (`ontruis.py`) en naar webp.
+Lege texels tussen de UV-eilanden krijgen zo de kleur van het dichtstbijzijnde eiland; anders mengen
+mipmaps zwart in de randen van verre objecten.
+
+## Snelheid
+- Grote matte vlakken (muur, vloer, plafond, plantenwand, posters) gebruiken MeshBasic + lightmap + vast omgevingslicht.
+- De motor meet bij het laden hoe lang één beeld duurt en verlaagt zo nodig de resolutie (tot 50%).
+  Lukt het dan nog niet binnen ~45 ms (bv. browser zonder videokaart-versnelling), dan blijft de foto staan.
+  Testen in headless Chrome zonder GPU: `?3d=forceer` achter de URL.
