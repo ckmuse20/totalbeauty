@@ -74,6 +74,9 @@ PLANT_POT = mat("Pot", "#e9e6e1", 0.5)
 GOLD = mat("Goud", "#c9a45c", 0.3, 0.9)
 TUBES = [mat("Tube" + c, c, 0.35) for c in ("#b23a48", "#e0a43a", "#5b3a8c", "#2f7f6f")]
 TOWEL = mat("Handdoek", "#f7f5f1", 0.9)
+HANGWOOD = mat("Hangerhout", "#a97c50", 0.5)
+HOUT_DONKER = HANGWOOD
+RAAM = mat("Raamlicht", "#fff1dc", 0.5, emit=4.0)
 
 
 def link(ob):
@@ -184,7 +187,22 @@ def text(name, body, m, size, loc, rot, extrude=0.02):
 plane("vloer", FLOOR, W, D, (W / 2, D / 2, 0), cell=0.5)
 plane("plafond", CEIL, W, D, (W / 2, D / 2, H), (math.pi, 0, 0), cell=0.6)
 plane("muur_links", WALL, D, H, (0, D / 2, H / 2), (math.pi / 2, 0, math.pi / 2), cell=0.5)
-plane("muur_achter", WALL, W, H, (W / 2, D, H / 2), (math.pi / 2, 0, math.pi), cell=0.5)
+PX0_, PX1_, PH_ = 0.425, 1.375, 2.1
+BR = (math.pi / 2, 0, math.pi)
+plane("muur_achter_l", WALL, PX0_, H, (PX0_ / 2, D, H / 2), BR, cell=0.5)
+plane("muur_achter_r", WALL, W - PX1_, H, ((PX1_ + W) / 2, D, H / 2), BR, cell=0.5)
+plane("muur_achter_b", WALL, PX1_ - PX0_, H - PH_, ((PX0_ + PX1_) / 2, D, (PH_ + H) / 2), BR)
+# berging achter de doorgang (camera gaat er niet in)
+BX0, BX1, BD, BH = 0.1, 1.9, 1.4, 2.4
+plane("berging_vloer", FLOOR, BX1 - BX0, BD, ((BX0 + BX1) / 2, D + BD / 2, 0), cell=0.5)
+plane("berging_plafond", CEIL, BX1 - BX0, BD, ((BX0 + BX1) / 2, D + BD / 2, BH), (math.pi, 0, 0))
+plane("berging_achter", WALL, BX1 - BX0, BH, ((BX0 + BX1) / 2, D + BD, BH / 2), (math.pi / 2, 0, 0), cell=0.5)
+plane("berging_l", WALL, BD, BH, (BX0, D + BD / 2, BH / 2), (math.pi / 2, 0, math.pi / 2), cell=0.5)
+plane("berging_r", WALL, BD, BH, (BX1, D + BD / 2, BH / 2), (math.pi / 2, 0, math.pi / 2), cell=0.5)
+plane("berging_voor_l", WALL, PX0_ - BX0, BH, ((BX0 + PX0_) / 2, D + 0.002, BH / 2), (math.pi / 2, 0, 0))
+plane("berging_voor_r", WALL, BX1 - PX1_, BH, ((PX1_ + BX1) / 2, D + 0.002, BH / 2), (math.pi / 2, 0, 0))
+plane("berging_voor_b", WALL, PX1_ - PX0_, BH - PH_, ((PX0_ + PX1_) / 2, D + 0.002, (PH_ + BH) / 2), (math.pi / 2, 0, 0))
+box("berging_led", LED, 0.5, 0.5, 0.012, 1.0, D + 0.8, BH - 0.015)
 # voorgevel met groot breed raam (van de koffiehoek tot de kapstok): x 0.7..7.5, z 0.45..2.4
 FX0, FX1, FZ0, FZ1 = 0.7, 7.5, 0.45, 2.4
 FR = (math.pi / 2, 0, 0)
@@ -192,7 +210,7 @@ plane("muur_voor_onder", WALL, W, FZ0, (W / 2, 0, FZ0 / 2), FR, cell=0.5)
 plane("muur_voor_boven", WALL, W, H - FZ1, (W / 2, 0, (FZ1 + H) / 2), FR, cell=0.5)
 plane("muur_voor_links", WALL, FX0, FZ1 - FZ0, (FX0 / 2, 0, (FZ0 + FZ1) / 2), FR, cell=0.5)
 plane("muur_voor_rechts", WALL, W - FX1, FZ1 - FZ0, ((FX1 + W) / 2, 0, (FZ0 + FZ1) / 2), FR, cell=0.5)
-plane("raamlicht", DAY, FX1 - FX0, FZ1 - FZ0, ((FX0 + FX1) / 2, -0.14, (FZ0 + FZ1) / 2), FR)
+plane("raamlicht", RAAM, FX1 - FX0, FZ1 - FZ0, ((FX0 + FX1) / 2, -0.14, (FZ0 + FZ1) / 2), FR)
 plane("dag_onder", WALL, FX1 - FX0, 0.14, ((FX0 + FX1) / 2, -0.07, FZ0), (0, 0, 0))
 plane("dag_boven", WALL, FX1 - FX0, 0.14, ((FX0 + FX1) / 2, -0.07, FZ1), (math.pi, 0, 0))
 plane("dag_links", WALL, FZ1 - FZ0, 0.14, (FX0, -0.07, (FZ0 + FZ1) / 2), (0, math.pi / 2, 0))
@@ -223,7 +241,7 @@ for yy in (EY0 + 0.03, EY1 - 0.03):
 box("kozijn_boven", BLACK, 0.05, EY1 - EY0, 0.06, W + NX - 0.05, (EY0 + EY1) / 2, EH - 0.06)
 box("deurgreep", BLACK, 0.04, 0.03, 0.6, W + NX - 0.1, EY0 + 0.25, 0.8)
 # plinten
-for (sx, sy, x, y) in ((0.015, D, 0.008, D / 2), (W, 0.015, W / 2, D - 0.008), (W, 0.015, W / 2, 0.008),
+for (sx, sy, x, y) in ((0.015, D, 0.008, D / 2), (PX0_, 0.015, PX0_ / 2, D - 0.008), (W - PX1_, 0.015, (PX1_ + W) / 2, D - 0.008), (W, 0.015, W / 2, 0.008),
                        (0.015, EY0, W - 0.008, EY0 / 2), (0.015, D - EY1, W - 0.008, (D + EY1) / 2)):
     box("plint", WALL, sx, sy, 0.08, x, y, 0)
 # systeemplafond: rooster + ledpanelen
@@ -236,11 +254,20 @@ for (x, y) in LEDS:
     box("led", LED, 0.58, 0.58, 0.012, x, y, H - 0.02)
 
 # ============================================================ V – voorraaddeur (linksachter)
-dx = 0.9
-box("deur_kozijn", BLACK, 0.95, 0.04, 2.1, dx, D - 0.02, 0)
-box("deur", DOOR, 0.85, 0.05, 2.03, dx, D - 0.045, 0)
-box("deur_klink", BLACK, 0.14, 0.05, 0.02, dx + 0.3, D - 0.09, 1.02)
-box("deur_rozet", BLACK, 0.04, 0.03, 0.12, dx + 0.35, D - 0.08, 0.97)
+dx = (PX0_ + PX1_) / 2
+for xx in (PX0_ + 0.025, PX1_ - 0.025):
+    box("doorgang_kozijn", BLACK, 0.05, 0.14, PH_, xx, D + 0.02, 0)
+box("doorgang_kozijn", BLACK, PX1_ - PX0_, 0.14, 0.05, dx, D + 0.02, PH_ - 0.05)
+# in de berging: houten stellingkast met opgevouwen handdoeken, kappers-trolley, plant
+for zz in (0.0, 0.45, 0.9, 1.35, 1.8):
+    box("stelling_plank", WOOD, 0.75, 0.38, 0.025, 0.55, D + BD - 0.2, zz)
+for xx in (0.19, 0.91):
+    box("stelling_staander", WOOD, 0.03, 0.38, 1.83, xx, D + BD - 0.2, 0.0)
+for zz in (0.47, 0.92, 1.37):
+    for k in range(3):
+        box("handdoek_gevouwen", TOWEL, 0.2, 0.28, 0.05, 0.3 + k * 0.24, D + BD - 0.22, zz + 0.025, bevel=0.015, prop=True)
+        box("handdoek_gevouwen", TOWEL, 0.2, 0.28, 0.05, 0.3 + k * 0.24, D + BD - 0.22, zz + 0.075, bevel=0.015, prop=True)
+lathe("berging_pot", PLANT_POT, [(0, 0), (0.15, 0), (0.18, 0.38), (0, 0.37)], 1.6, D + BD - 0.25, 0, 24)
 
 # ============================================================ C – zithoek (linksvoor)
 tx, ty = 1.8, 1.3
@@ -303,13 +330,15 @@ box("tijdschrift_cover", mat("Cover", "#2b2b2b", 0.4), 0.19, 0.12, 0.002, tx + 0
 lathe("plantpot", PLANT_POT, [(0, 0), (0.18, 0), (0.22, 0.45), (0.2, 0.46), (0, 0.44)], 0.35, 0.35, 0, 32)
 
 # ============================================================ KA – kapstok (naast de ingang)
-kx, ky = 6.9, 0.45
-box("kap_voet", BLACK, 1.1, 0.4, 0.03, kx, ky, 0)
-for sx in (-0.52, 0.52):
+kx, ky = 3.55, 0.45
+box("kap_voet", BLACK, 0.9, 0.4, 0.03, kx, ky, 0)
+for sx in (-0.42, 0.42):
     box("kap_staander", BLACK, 0.03, 0.03, 1.75, kx + sx, ky, 0.03)
-box("kap_stang", BLACK, 1.07, 0.025, 0.025, kx, ky, 1.7)
-HANGWOOD = mat("Hangerhout", "#a97c50", 0.5)
-for k, (off, cm) in enumerate(((-0.22, COATS[0]), (0.22, COATS[1]))):
+box("kap_stang", BLACK, 0.87, 0.025, 0.025, kx, ky, 1.7)
+lathe("paraplubak", BLACK, [(0, 0), (0.12, 0), (0.12, 0.5), (0.11, 0.5), (0.11, 0.02), (0, 0.02)], kx + 0.62, ky + 0.02, 0, 24)
+rod("paraplu", COATS[1], (kx + 0.6, ky, 0.05), (kx + 0.66, ky + 0.04, 0.85), 0.018, prop=True)
+cyl("paraplu_greep", HOUT_DONKER, 0.016, 0.1, kx + 0.66, ky + 0.04, 0.85, 10, prop=True)
+for k, (off, cm) in enumerate(((-0.24, COATS[0]), (0.0, COATS[2]), (0.24, COATS[1]))):
     rod("haak", BLACK, (kx + off, ky, 1.72), (kx + off, ky, 1.655), 0.004, prop=True)
     # houten hanger: twee schuine armen
     rod("hanger", HANGWOOD, (kx + off - 0.2, ky, 1.57), (kx + off, ky, 1.65), 0.012, prop=True)
@@ -374,6 +403,27 @@ for j, y in enumerate([2.55, 3.85, 5.15, 6.45, 7.75]):
         cyl("fohn_body", BLACK, 0.045, 0.2, 0.1, y - 0.1, 0.85, 20, rot=(-math.pi / 2, 0, 0), prop=True)
         cyl("fohn_greep", BLACK, 0.022, 0.15, 0.1, y, 0.72, 12, prop=True)
         cyl("fohn_mondstuk", BLACK, 0.045, 0.06, 0.1, y - 0.1 + 0.2, 0.85, 20, r2=0.02, rot=(-math.pi / 2, 0, 0), prop=True)
+
+# kappers-rolwagen met verfschaaltje en kwast tussen plek 1 en 2
+tx2, ty2 = 1.75, 3.85
+for zz in (0.12, 0.45, 0.78):
+    box("trolley_lade", BLACK, 0.36, 0.36, 0.06 if zz > 0.2 else 0.03, tx2, ty2, zz, bevel=0.01)
+for sx in (-0.16, 0.16):
+    for sy in (-0.16, 0.16):
+        rod("trolley_poot", BLACK, (tx2 + sx, ty2 + sy, 0.06), (tx2 + sx, ty2 + sy, 0.84), 0.01)
+        sphere("trolley_wiel", BLACK, 0.03, tx2 + sx, ty2 + sy, 0.03)
+lathe("verfschaal", WHITE, [(0, 0), (0.06, 0), (0.075, 0.045), (0.07, 0.045), (0.055, 0.006), (0, 0.006)], tx2 - 0.06, ty2, 0.84, 24, prop=True)
+cyl("verf", TUBES[0], 0.06, 0.004, tx2 - 0.06, ty2, 0.87, 20, prop=True)
+kw = box("kwast", BLACK, 0.02, 0.2, 0.012, tx2 + 0.08, ty2 + 0.02, 0.845, rz=0.5, prop=True)
+box("kwast_haar", WHITE, 0.03, 0.04, 0.012, tx2 + 0.08 - 0.05, ty2 + 0.02 - 0.08, 0.845, rz=0.5, prop=True)
+# staande booglamp (zwart/goud) in de hoek bij de zithoek
+lx, ly = 0.35, 2.15
+cyl("lamp_voet", BLACK, 0.17, 0.04, lx, ly, 0, 32)
+pts = [(lx, ly, 0.04), (lx, ly, 1.15), (lx + 0.15, ly - 0.08, 1.55), (lx + 0.5, ly - 0.25, 1.74), (lx + 0.95, ly - 0.45, 1.72), (lx + 1.25, ly - 0.6, 1.6)]
+for a_, b_ in zip(pts, pts[1:]):
+    rod("lamp_boog", GOLD, a_, b_, 0.012, prop=True)
+lathe("lamp_kap", GOLD, [(0, 0.16), (0.04, 0.16), (0.17, 0.0), (0.16, -0.005), (0.035, 0.15), (0, 0.15)], lx + 1.25, ly - 0.6, 1.42, 32, prop=True)
+sphere("lamp_peer", GLOWW, 0.045, lx + 1.25, ly - 0.6, 1.48)
 
 # ============================================================ W – wasruimte (rechtsachter)
 WX0 = 4.6
@@ -481,6 +531,7 @@ for y in (3.85, 6.45):  # hangplanten bij de spiegels
 leaves(0.35, 0.35, 1.25, 120, 0.4, 0.75, 0.1)          # grote plant in de zithoek
 leaves(7.35 - 0.05, 5.25 + 0.55, 1.28, 25, 0.1, 0.12, 0.05)  # plantje op de balie
 leaves(4.62, 7.0, 2.25, 40, 0.18, 0.5, 0.06)          # klimop over de tussenwand
+leaves(1.6, D + BD - 0.25, 0.8, 70, 0.25, 0.4, 0.08)  # plant in de berging
 for y in STATIONS:                                     # klimop-ranken langs de spiegels
     for side in (-1, 1):
         leaves(0.08, y + side * 0.47, 2.45, 22, 0.04, 1.2, 0.055)
@@ -521,7 +572,7 @@ NOBAKE = {"Spiegel", "Ledpaneel", "Daglicht", "Logolicht"}
 static = [o for o in meshes if not o.get("prop")]
 props = [o for o in meshes if o.get("prop")]
 # UV0 per object: kubusprojectie in meters (voor hout/leer/vloer) behalve vlakken met eigen 0..1 UV
-keep_uv = {"plantenwand", "poster", "poster2", "poster3"}
+keep_uv = {"plantenwand", "poster", "poster2", "poster3", "raamlicht"}
 for o in static:
     for m_ in o.modifiers:
         pass
@@ -544,6 +595,8 @@ for o in static:
         continue
     mw = o.matrix_world
     c = Vector((W + 0.65, 2.25, 1.1)) if (o.name.startswith("nis") or o.name.startswith("buitenlicht")) else Vector((W / 2, D / 2, 1.4))
+    if o.name.startswith("berging"):
+        c = Vector((1.0, D + 0.7, 1.2))
     p0 = o.data.polygons[0]
     n = (mw.to_3x3() @ p0.normal).normalized()
     if n.dot(c - mw @ p0.center) < 0:

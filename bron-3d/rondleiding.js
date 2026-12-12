@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const V = "3";
+const V = "4";
 const BASE = "3d/";
 const LM_SCALE = 4;            // zie lm2img.py: lightmap = (licht / 4) ^ (1/2.2)
 
@@ -24,19 +24,19 @@ const b = (x, y, z) => new Vector3(x, z, -y);
 // stops: 1 ingang/zithoek, 2 de 4 kappersplekken, 3 wasruimte, 4 kassa
 export const STOPS = [0.18, 0.44, 0.7, 0.96];
 const KEYS = [
-  [0.00, [9.15, 2.25, 1.62], [6.6, 2.2, 1.5]],
-  [0.10, [7.55, 2.35, 1.62], [3.6, 1.4, 1.2]],
-  [0.15, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[6.3, 3.3, 1.64], [1.7, 1.35, 1.15]]],
-  [0.21, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[6.3, 3.3, 1.64], [1.7, 1.35, 1.15]]],
-  [0.33, [4.6, 2.6, 1.65], [1.0, 3.8, 1.2]],
-  [0.42, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15]],
-  [0.48, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15]],
-  [0.58, [4.0, 4.6, 1.65], [4.9, 8.4, 1.3]],
-  [0.67, [5.25, 5.1, 1.68], [6.5, 9.0, 1.15]],
-  [0.73, [5.25, 5.1, 1.68], [6.5, 9.0, 1.15]],
-  [0.83, [5.6, 5.2, 1.62], [7.5, 5.6, 1.1]],
-  [0.92, [4.95, 4.45, 1.6], [7.4, 5.25, 1.0]],
-  [1.00, [4.95, 4.45, 1.6], [7.4, 5.25, 1.0]],
+  [0.00, [9.15, 2.25, 1.62], [6.6, 2.2, 1.5], [[9.15, 2.25, 1.55], [6.6, 2.0, 1.2]]],
+  [0.10, [7.55, 2.35, 1.62], [3.6, 1.4, 1.2], [[7.7, 2.9, 1.55], [3.8, 1.6, 1.15]]],
+  [0.15, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[7.0, 4.2, 1.55], [3.59, 2.11, 1.15]]],
+  [0.21, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[7.0, 4.2, 1.55], [3.59, 2.11, 1.15]]],
+  [0.33, [4.6, 2.6, 1.65], [1.0, 3.8, 1.2], [[5.9, 2.9, 1.55], [2.5, 3.0, 1.15]]],
+  [0.42, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15], [[5.0, 1.6, 1.55], [1.69, 3.85, 1.1]]],
+  [0.48, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15], [[5.0, 1.6, 1.55], [1.69, 3.85, 1.1]]],
+  [0.58, [4.0, 4.6, 1.65], [4.9, 8.4, 1.3], [[5.4, 3.6, 1.55], [5.8, 8.0, 1.15]]],
+  [0.67, [5.25, 5.1, 1.68], [6.5, 9.0, 1.15], [[6.3, 4.4, 1.55], [6.3, 9.0, 1.1]]],
+  [0.73, [5.25, 5.1, 1.68], [6.5, 9.0, 1.15], [[6.3, 4.4, 1.55], [6.3, 9.0, 1.1]]],
+  [0.83, [5.6, 5.2, 1.62], [7.5, 5.6, 1.1], [[5.6, 4.6, 1.55], [7.5, 5.6, 1.05]]],
+  [0.92, [4.95, 4.45, 1.6], [7.4, 5.25, 1.0], [[4.4, 4.6, 1.55], [7.4, 5.35, 1.0]]],
+  [1.00, [4.95, 4.45, 1.6], [7.4, 5.25, 1.0], [[4.4, 4.6, 1.55], [7.4, 5.35, 1.0]]],
 ];
 
 // 4e element: andere positie/kijkpunt voor telefoons (smal beeld), zodat logo en zithoek er helemaal op staan
@@ -68,7 +68,7 @@ export function createSalon(canvas, opts = {}) {
 
   const scene = new Scene();
   scene.background = new Color(0xeae7e2);
-  const camera = new PerspectiveCamera(45, 1, 0.05, 40);
+  const camera = new PerspectiveCamera(45, 1, 0.1, 40);
   const paths = [makePath(false), makePath(true)];
   const P = new Vector3(), L = new Vector3();
   let mobile = false, ready = false, progress = 0;
@@ -110,6 +110,7 @@ export function createSalon(canvas, opts = {}) {
   }
   function makeMaterial(m, baked) {
     const n = (m.name || "").replace(/\.\d+$/, "");
+    if (n === "Raamlicht") { const t = tex("buiten.jpg"); t.wrapS = t.wrapT = 1001; t.flipY = false; return new MeshBasicMaterial({ map: t, color: new Color(0xffffff).multiplyScalar(1.15), name: n }); }
     const glow = { Ledpaneel: 0xfff6ea, Daglicht: 0xfff8f0, Logolicht: 0xffd9a8 }[n];
     if (glow) return new MeshBasicMaterial({ color: new Color(glow).multiplyScalar(n === "Logolicht" ? 1.6 : 1.25), name: n, toneMapped: true });
     const s = new MeshStandardMaterial({ name: n, color: m.color, roughness: m.roughness, metalness: m.metalness });
@@ -148,8 +149,10 @@ export function createSalon(canvas, opts = {}) {
     }
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx);
     const w = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5) * 0.6), h = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5) * 0.6);
-    refl = new Reflector(g, { textureWidth: w, textureHeight: h, color: 0x7d8083, clipBias: 0.003 });
-    refl.position.set(0.052, 0, 0); refl.rotation.y = Math.PI / 2;
+    refl = new Reflector(g, { textureWidth: w, textureHeight: h, color: 0x8c8884, clipBias: 0.003 });
+    refl.material.polygonOffset = true; refl.material.polygonOffsetFactor = -1; refl.material.polygonOffsetUnits = -1;
+    // ruim vóór de lijst (lijst-voorkant op x = 0.052), geen z-fighting
+    refl.position.set(0.078, 0, 0); refl.rotation.y = Math.PI / 2;
     scene.add(refl);
     scene.updateMatrixWorld(true);
     return new Promise(res => {
@@ -195,7 +198,7 @@ export function createSalon(canvas, opts = {}) {
     const w = canvas.clientWidth || canvas.parentElement.clientWidth, h = canvas.clientHeight || canvas.parentElement.clientHeight;
     mobile = innerWidth < 768;
     camera.aspect = w / Math.max(1, h);
-    camera.fov = mobile ? 62 : 45;
+    camera.fov = mobile ? 60 : 45;
     camera.updateProjectionMatrix();
   }
 
@@ -208,22 +211,33 @@ export function createSalon(canvas, opts = {}) {
     render();
   }
 
+  let target = 0, raf = 0, last = 0;
+  function tick(now) {
+    raf = 0;
+    const k = 1 - Math.pow(1 - 0.08, Math.min(4, (now - last) / 16.67)); last = now;
+    progress += (target - progress) * k;
+    if (Math.abs(target - progress) < 0.0002) progress = target;
+    render();
+    if (progress !== target && visible) raf = requestAnimationFrame(tick);
+    else if (!visible) progress = target;
+  }
   let visible = true;
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) render(); }).observe(canvas);
   function render(force) {
     if (!ready || (!visible && !force)) return;
     paths[mobile ? 1 : 0](progress, P, L);
     camera.position.copy(P);
-    if (mobile) L.y += 0.25;
     camera.lookAt(L);
     renderer.render(scene, camera);
   }
 
   const api = {
     renderer, camera, scene, loaded, resize, render, updateResponsiveCamera,
-    set(p) { progress = MathUtils.clamp(p, 0, 1); render(); },
+    // zachte demping (lerp 0.08 per frame bij 60 fps) richting de scrollpositie
+    set(p) { target = MathUtils.clamp(p, 0, 1); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } },
+    jump(p) { target = progress = MathUtils.clamp(p, 0, 1); render(); },
     get progress() { return progress; },
-    still(p) { api.set(p); return canvas.toDataURL("image/jpeg", 0.9); },
+    still(p) { api.jump(p); return canvas.toDataURL("image/jpeg", 0.9); },
   };
   return api;
 }
@@ -243,10 +257,10 @@ export function mountTour(sec, opts = {}) {
   return salon.loaded.then(() => {
     const state = { p: 0 };
     const st = ScrollTrigger.create({
-      trigger: sec, start: "top top", end: "bottom bottom", scrub: 1.2,
+      trigger: sec, start: "top top", end: "bottom bottom", scrub: 1,
       animation: gsap.to(state, { p: 1, ease: "none", onUpdate: () => { salon.set(state.p); ui(state.p); } }),
     });
-    state.p = st.progress; salon.set(st.progress); ui(st.progress);
+    state.p = st.progress; salon.jump(st.progress); ui(st.progress);
     requestAnimationFrame(() => canvas.classList.add("is-ready"));
     sec.classList.add("is-live");
     let rt = 0;

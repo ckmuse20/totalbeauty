@@ -6,7 +6,7 @@
   if (!sec) return;
   const STOPS = [0.18, 0.44, 0.7, 0.96];         // zelfde als in de motor
   // vaste, niet-overlappende intervallen per kaartje
-  const RANGES = [[0, 0.22], [0.26, 0.48], [0.52, 0.74], [0.78, 1.01]];
+  const RANGES = [[0, 0.24], [0.26, 0.49], [0.51, 0.74], [0.76, 1.01]];
   const cards = [...sec.querySelectorAll(".salon3d__card")];
   const bar = sec.querySelector(".salon3d__bar i");
   const count = sec.querySelector(".salon3d__count b");
@@ -27,7 +27,8 @@
   sec._tour = p => {
     let i = -1;
     RANGES.forEach(([a, b], k) => { if (p >= a && p < b) i = k; });
-    near = STOPS.reduce((best, s, k) => (Math.abs(p - s) < Math.abs(p - STOPS[best]) ? k : best), 0);
+    // teller volgt altijd het kaartje dat in beeld is; tussen twee kaartjes de dichtstbijzijnde stop
+    near = i >= 0 ? i : STOPS.reduce((best, s, k) => (Math.abs(p - s) < Math.abs(p - STOPS[best]) ? k : best), 0);
     if (bar) bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     if (count) count.textContent = near + 1;
     if (prev) prev.disabled = p <= STOPS[0] + 0.01;
@@ -67,7 +68,7 @@
   const go3d = () => {
     if (started || !near3d || !interacted) return;
     started = true;
-    import("./drie-motor.js?v=3").then(m => m.mountTour(sec)).catch(() => {});
+    import("./drie-motor.js?v=4").then(m => m.mountTour(sec)).catch(() => {});
   };
   new IntersectionObserver(es => { near3d = es[0].isIntersecting; go3d(); }, { rootMargin: "150% 0px" }).observe(sec);
   const first = () => {
