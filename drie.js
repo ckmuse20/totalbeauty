@@ -65,7 +65,7 @@
   const go3d = () => {
     if (started || !near3d || !interacted) return;
     started = true;
-    import("./drie-motor.js?v=1").then(m => m.mountTour(sec)).catch(() => {});
+    import("./drie-motor.js?v=2").then(m => m.mountTour(sec)).catch(() => {});
   };
   new IntersectionObserver(es => { near3d = es[0].isIntersecting; go3d(); }, { rootMargin: "150% 0px" }).observe(sec);
   const first = () => {

@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, ACESFilmicToneMapping, PCFSoftShadowMap,
   SRGBColorSpace, NoColorSpace, MeshStandardMaterial, MeshBasicMaterial, Color, Vector3, TextureLoader,
-  RepeatWrapping, CatmullRomCurve3, MathUtils, DoubleSide, LinearMipmapLinearFilter
+  RepeatWrapping, CatmullRomCurve3, HemisphereLight, MathUtils, DoubleSide, LinearMipmapLinearFilter
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const V = "1";
+const V = "2";
 const BASE = "3d/";
 const LM_SCALE = 4;            // zie lm2img.py: lightmap = (licht / 4) ^ (1/2.2)
 
@@ -111,7 +111,7 @@ export function createSalon(canvas, opts = {}) {
     if (n === "Blad") { s.alphaTest = 0.5; s.side = DoubleSide; }
     if (baked && n !== "Spiegel") { s.lightMap = lightMap; s.lightMapIntensity = LMI; s.envMapIntensity = 0.35; }
     else s.envMapIntensity = 1.0;
-    if (n === "Plafond") s.color.set(0xf7f8fa);
+    if (n === "Plafond" || n === "Plafondrooster") s.color.set(0xe9eef6);
     if (n === "Spiegel") { s.color.set(0xe8ecef); s.roughness = 0.02; s.metalness = 1; s.envMapIntensity = 1.0; }
     if (n === "Zwartmetaal" || n === "ZwartLeer" || n === "ZwartKeramiek") s.envMapIntensity = baked ? 0.6 : 0.8;
     return s;
@@ -156,8 +156,30 @@ export function createSalon(canvas, opts = {}) {
     scene.environment = env.texture;
     ready = true;
     resize();
+    // vangnet: sommige telefoons maken van de omgevingsbelichting een zwart beeld.
+    // Is het beeld te donker? Dan zonder die belichting; nog steeds donker? Dan blijft de foto staan.
+    let lum = brightness();
+    if (lum < 18) {
+      scene.environment = null; env.dispose();
+      scene.add(new HemisphereLight(0xfff8f0, 0x9a8670, 1.6));
+      lum = brightness();
+    }
+    if (lum < 18) throw new Error("rondleiding te donker (" + lum.toFixed(1) + ")");
     return api;
   });
+
+  function brightness() {
+    render();
+    const gl = renderer.getContext();
+    const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, S = 24;
+    const buf = new Uint8Array(S * S * 4);
+    let sum = 0, n = 0;
+    for (const [fx, fy] of [[0.3, 0.5], [0.5, 0.65], [0.7, 0.5], [0.5, 0.35], [0.5, 0.5]]) {
+      gl.readPixels(Math.max(0, Math.floor(W * fx - S / 2)), Math.max(0, Math.floor(H * fy - S / 2)), S, S, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      for (let i = 0; i < buf.length; i += 4) { sum += buf[i] + buf[i + 1] + buf[i + 2]; n += 3; }
+    }
+    return sum / n;
+  }
 
   function updateResponsiveCamera() {
     const w = canvas.clientWidth || canvas.parentElement.clientWidth, h = canvas.clientHeight || canvas.parentElement.clientHeight;
@@ -203,6 +225,7 @@ export function mountTour(sec, opts = {}) {
   stage.appendChild(canvas);
   let salon;
   try { salon = createSalon(canvas, opts); } catch (e) { canvas.remove(); return Promise.reject(e); }
+  salon.loaded.catch(() => canvas.remove());
   const ui = p => sec._tour && sec._tour(p);
 
   return salon.loaded.then(() => {
