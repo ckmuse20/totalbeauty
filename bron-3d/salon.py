@@ -71,6 +71,9 @@ COOKIE = mat("Koekje", "#c98d4f", 0.8)
 BOTTLES = [mat("Fles" + c, c, 0.3) for c in ("#f1ece6", "#1d1d1d", "#b9875a", "#d9c7b0", "#3a3a3a")]
 COATS = [mat("Jas" + c, c, 0.85) for c in ("#a9805a", "#2a2a2a", "#8c8f93")]
 PLANT_POT = mat("Pot", "#e9e6e1", 0.5)
+GOLD = mat("Goud", "#c9a45c", 0.3, 0.9)
+TUBES = [mat("Tube" + c, c, 0.35) for c in ("#b23a48", "#e0a43a", "#5b3a8c", "#2f7f6f")]
+TOWEL = mat("Handdoek", "#f7f5f1", 0.9)
 
 
 def link(ob):
@@ -182,7 +185,26 @@ plane("vloer", FLOOR, W, D, (W / 2, D / 2, 0), cell=0.5)
 plane("plafond", CEIL, W, D, (W / 2, D / 2, H), (math.pi, 0, 0), cell=0.6)
 plane("muur_links", WALL, D, H, (0, D / 2, H / 2), (math.pi / 2, 0, math.pi / 2), cell=0.5)
 plane("muur_achter", WALL, W, H, (W / 2, D, H / 2), (math.pi / 2, 0, math.pi), cell=0.5)
-plane("muur_voor", WALL, W, H, (W / 2, 0, H / 2), (math.pi / 2, 0, 0), cell=0.5)
+# voorgevel met groot breed raam (van de koffiehoek tot de kapstok): x 0.7..7.5, z 0.45..2.4
+FX0, FX1, FZ0, FZ1 = 0.7, 7.5, 0.45, 2.4
+FR = (math.pi / 2, 0, 0)
+plane("muur_voor_onder", WALL, W, FZ0, (W / 2, 0, FZ0 / 2), FR, cell=0.5)
+plane("muur_voor_boven", WALL, W, H - FZ1, (W / 2, 0, (FZ1 + H) / 2), FR, cell=0.5)
+plane("muur_voor_links", WALL, FX0, FZ1 - FZ0, (FX0 / 2, 0, (FZ0 + FZ1) / 2), FR, cell=0.5)
+plane("muur_voor_rechts", WALL, W - FX1, FZ1 - FZ0, ((FX1 + W) / 2, 0, (FZ0 + FZ1) / 2), FR, cell=0.5)
+plane("raamlicht", DAY, FX1 - FX0, FZ1 - FZ0, ((FX0 + FX1) / 2, -0.14, (FZ0 + FZ1) / 2), FR)
+plane("dag_onder", WALL, FX1 - FX0, 0.14, ((FX0 + FX1) / 2, -0.07, FZ0), (0, 0, 0))
+plane("dag_boven", WALL, FX1 - FX0, 0.14, ((FX0 + FX1) / 2, -0.07, FZ1), (math.pi, 0, 0))
+plane("dag_links", WALL, FZ1 - FZ0, 0.14, (FX0, -0.07, (FZ0 + FZ1) / 2), (0, math.pi / 2, 0))
+plane("dag_rechts", WALL, FZ1 - FZ0, 0.14, (FX1, -0.07, (FZ0 + FZ1) / 2), (0, -math.pi / 2, 0))
+# zwarte kozijnen: omlijsting, 4 staanders, kalf
+NV = 5
+for k in range(NV + 1):
+    x = FX0 + (FX1 - FX0) * k / NV
+    box("raamkozijn", BLACK, 0.06, 0.08, FZ1 - FZ0, x, -0.05, FZ0)
+for zz in (FZ0, FZ1 - 0.06, FZ0 + 1.45):
+    box("raamkozijn", BLACK, FX1 - FX0 + 0.06, 0.08, 0.06, (FX0 + FX1) / 2, -0.05, zz)
+box("vensterbank", WALL, FX1 - FX0 + 0.1, 0.18, 0.03, (FX0 + FX1) / 2, 0.02, FZ0 - 0.03)
 # rechtermuur met deuropening (y 1.6..2.9, tot 2.2 hoog)
 EY0, EY1, EH = 1.6, 2.9, 2.25
 plane("muur_rechts_a", WALL, EY0, H, (W, EY0 / 2, H / 2), (math.pi / 2, 0, -math.pi / 2), cell=0.5)
@@ -274,6 +296,9 @@ for k in range(6):
     a = k * 1.05
     c = cyl("koekje", COOKIE, 0.028, 0.01, tx - 0.05 + 0.05 * math.cos(a), ty - 0.15 + 0.05 * math.sin(a), 0.505 + 0.004 * (k % 2), 16, prop=True)
     c.rotation_euler = (0.15 * math.sin(k), 0.15 * math.cos(k), 0)
+# tijdschrift op tafel
+mag = box("tijdschrift", mat("Tijdschrift", "#d9c4b0", 0.5), 0.21, 0.28, 0.008, tx + 0.16, ty + 0.12, 0.485, rz=0.35, prop=True)
+box("tijdschrift_cover", mat("Cover", "#2b2b2b", 0.4), 0.19, 0.12, 0.002, tx + 0.16 - 0.03, ty + 0.12 + 0.05, 0.493, rz=0.35, prop=True)
 # grote plant in de hoek van de zithoek
 lathe("plantpot", PLANT_POT, [(0, 0), (0.18, 0), (0.22, 0.45), (0.2, 0.46), (0, 0.44)], 0.35, 0.35, 0, 32)
 
@@ -283,8 +308,12 @@ box("kap_voet", BLACK, 1.1, 0.4, 0.03, kx, ky, 0)
 for sx in (-0.52, 0.52):
     box("kap_staander", BLACK, 0.03, 0.03, 1.75, kx + sx, ky, 0.03)
 box("kap_stang", BLACK, 1.07, 0.025, 0.025, kx, ky, 1.7)
-for k, (off, cm) in enumerate(((-0.3, COATS[0]), (0.02, COATS[1]), (0.3, COATS[2]))):
-    rod("hanger", BLACK, (kx + off, ky, 1.72), (kx + off, ky, 1.64), 0.004, prop=True)
+HANGWOOD = mat("Hangerhout", "#a97c50", 0.5)
+for k, (off, cm) in enumerate(((-0.22, COATS[0]), (0.22, COATS[1]))):
+    rod("haak", BLACK, (kx + off, ky, 1.72), (kx + off, ky, 1.655), 0.004, prop=True)
+    # houten hanger: twee schuine armen
+    rod("hanger", HANGWOOD, (kx + off - 0.2, ky, 1.57), (kx + off, ky, 1.65), 0.012, prop=True)
+    rod("hanger", HANGWOOD, (kx + off + 0.2, ky, 1.57), (kx + off, ky, 1.65), 0.012, prop=True)
     j = box("jas", cm, 0.42, 0.14, 0.95, kx + off, ky, 0.66, bevel=0.06, seg=3)
     j["prop"] = False
     sphere("schouder", cm, 0.21, kx + off, ky, 1.58, (1, 0.35, 0.18))
@@ -307,8 +336,10 @@ def kappersstoel(x, y):
 
 
 for i, y in enumerate(STATIONS):
-    # spiegel met matzwarte lijst
-    box("spiegellijst", BLACK, 0.04, 0.86, 1.66, 0.02, y, 0.82)
+    # warme led-gloed achter de spiegel (licht op de muur eromheen)
+    box("spiegelgloed", GLOWW, 0.01, 0.9, 1.7, 0.006, y, 0.8)
+    # spiegel met matzwarte lijst (iets van de muur af, zodat de gloed erachter zichtbaar is)
+    box("spiegellijst", BLACK, 0.04, 0.86, 1.66, 0.032, y, 0.82)
     box("spiegel", MIRROR, 0.01, 0.78, 1.58, 0.045, y, 0.86)
     box("plankje", BLACK, 0.3, 0.7, 0.025, 0.15, y, 0.82)
     kappersstoel(1.15, y)
@@ -319,6 +350,11 @@ for i, y in enumerate(STATIONS):
         lathe("fles", mm, [(0, 0), (0.028, 0), (0.03, h * 0.8), (0.014, h * 0.9), (0.012, h), (0, h)],
               0.15, y - 0.25 + k * 0.09, 0.845, 16, prop=True)
     sphere("borstel", BLACK, 0.035, 0.17, y + 0.22, 0.87, (1, 3.2, 0.7), prop=True)
+    # gouden kappersschaar op het plankje
+    for sgn in (-1, 1):
+        bl_ = box("schaar_blad", GOLD, 0.012, 0.14, 0.004, 0.2, y + 0.08, 0.848, rz=sgn * 0.18, prop=True)
+        cyl("schaar_oog", GOLD, 0.016, 0.004, 0.2 + sgn * 0.018, y + 0.005, 0.848, 16, r2=0.016, prop=True)
+
 
 # wandrekjes tussen de spiegels met producten, föhn en hangplantjes
 for j, y in enumerate([2.55, 3.85, 5.15, 6.45, 7.75]):
@@ -329,12 +365,15 @@ for j, y in enumerate([2.55, 3.85, 5.15, 6.45, 7.75]):
             h = 0.11 + 0.04 * ((j + k) % 3)
             lathe("product", mm, [(0, 0), (0.024, 0), (0.026, h * 0.85), (0.012, h * 0.92), (0.01, h), (0, h)],
                   0.1, y - 0.1 + k * 0.1, z + 0.015, 14, prop=True)
+    for k, c in enumerate(("#b23a48", "#e0a43a", "#5b3a8c", "#2f7f6f")):
+        t = cyl("verftube", TUBES[k], 0.014, 0.1, 0.13, y - 0.12 + k * 0.08, 1.565, 12, rot=(0, 0, 0), prop=True)
     rod("beugel", BLACK, (0.0, y - 0.16, 1.15), (0.2, y - 0.16, 1.15), 0.006)
     rod("beugel", BLACK, (0.0, y + 0.16, 1.15), (0.2, y + 0.16, 1.15), 0.006)
     if j % 2 == 0:  # föhn aan een haakje
         rod("haak", BLACK, (0.0, y, 0.95), (0.08, y, 0.95), 0.006)
         cyl("fohn_body", BLACK, 0.045, 0.2, 0.1, y - 0.1, 0.85, 20, rot=(-math.pi / 2, 0, 0), prop=True)
         cyl("fohn_greep", BLACK, 0.022, 0.15, 0.1, y, 0.72, 12, prop=True)
+        cyl("fohn_mondstuk", BLACK, 0.045, 0.06, 0.1, y - 0.1 + 0.2, 0.85, 20, r2=0.02, rot=(-math.pi / 2, 0, 0), prop=True)
 
 # ============================================================ W – wasruimte (rechtsachter)
 WX0 = 4.6
@@ -361,6 +400,23 @@ for k, wx in enumerate((5.4, 7.2)):
     for s in (-1, 1):
         box("wasstoel_arm", BLEATHER, 0.08, 0.6, 0.18, wx + s * 0.31, D - 1.25, 0.4, bevel=0.03, seg=2)
 
+# handdoekenrek met opgerolde handdoeken tussen de wasunits + shampooflessen
+box("handdoekrek", BLACK, 0.5, 0.3, 0.02, 6.3, D - 0.22, 0.0)
+for zz in (0.3, 0.62):
+    box("handdoekrek_plank", BLACK, 0.5, 0.3, 0.02, 6.3, D - 0.22, zz)
+for sx in (-0.24, 0.24):
+    box("handdoekrek_poot", BLACK, 0.02, 0.3, 0.66, 6.3 + sx, D - 0.22, 0.0)
+for zz in (0.32, 0.64):
+    for k in range(3):
+        cyl("handdoek", TOWEL, 0.06, 0.28, 6.3 - 0.13 + k * 0.13, D - 0.36, zz + 0.06, 20, rot=(-math.pi / 2, 0, 0), prop=True)
+    for k in range(2):
+        cyl("handdoek", TOWEL, 0.06, 0.28, 6.3 - 0.065 + k * 0.13, D - 0.36, zz + 0.17, 20, rot=(-math.pi / 2, 0, 0), prop=True)
+for wx in (5.4, 7.2):
+    for k, mm in enumerate((BOTTLES[1], BOTTLES[0], BOTTLES[2])):
+        h = 0.2 + 0.03 * k
+        lathe("shampoo", mm, [(0, 0), (0.035, 0), (0.037, h * 0.8), (0.016, h * 0.9), (0.014, h), (0, h)],
+              wx + 0.2 + (k % 2) * 0.03, D - 0.12 - k * 0.08, 0.78, 16, prop=True)
+
 # ============================================================ K – kassa (rechtermuur)
 kx0, ky0 = 7.35, 5.25
 box("balie_front", WOOD, 0.08, 1.5, 1.02, kx0 - 0.32, ky0, 0)
@@ -382,18 +438,15 @@ box("pin_scherm", mat("Scherm", "#5a7a8a", 0.2), 0.06, 0.05, 0.002, kx0 - 0.12, 
 box("kaartjes", WHITE, 0.06, 0.09, 0.02, kx0 - 0.2, ky0 + 0.3, 1.06, prop=True)
 lathe("bloempot", PLANT_POT, [(0, 0), (0.05, 0), (0.06, 0.1), (0, 0.1)], kx0 - 0.05, ky0 + 0.55, 1.06, 20, prop=True)
 
-GOLD = mat("Goud", "#c9a45c", 0.3, 0.9)
 bl = text("balie_logo", "Total Beauty", GOLD, 0.16, (W - 0.06, ky0, 1.56), (math.pi / 2, 0, -math.pi / 2), 0.01)
 bl["prop"] = True
 # ============================================================ posters + logo
 # twee zwart-wit posters op de rechtermuur tussen ingang en kassa en op de voormuur
 box("poster2_lijst", BLACK, 0.03, 0.62, 0.86, W - 0.015, 3.65, 1.05)
 plane("poster2", POSTER[1], 0.56, 0.8, (W - 0.035, 3.65, 1.48), (math.pi / 2, 0, -math.pi / 2))
-box("poster3_lijst", BLACK, 0.62, 0.03, 0.86, 4.0, 0.015, 1.05)
-plane("poster3", POSTER[2], 0.56, 0.8, (4.0, 0.035, 1.48), (math.pi / 2, 0, 0))
 # logo 'Total Beauty' op de voormuur boven de zithoek, met warm licht erachter
-box("logolicht", GLOWW, 2.2, 0.01, 0.06, 1.9, 0.012, 2.25)
-text("logo", "Total Beauty", BLACK, 0.34, (1.9, 0.05, 1.85), (math.pi / 2, 0, math.pi), 0.02)
+box("logolicht", GLOWW, 0.01, 1.8, 0.06, 0.012, 1.45, 2.3)
+text("logo", "Total Beauty", BLACK, 0.28, (0.05, 1.45, 1.92), (math.pi / 2, 0, math.pi / 2), 0.02)
 
 # ============================================================ PLANTEN (losse blaadjes)
 import random
@@ -428,6 +481,9 @@ for y in (3.85, 6.45):  # hangplanten bij de spiegels
 leaves(0.35, 0.35, 1.25, 120, 0.4, 0.75, 0.1)          # grote plant in de zithoek
 leaves(7.35 - 0.05, 5.25 + 0.55, 1.28, 25, 0.1, 0.12, 0.05)  # plantje op de balie
 leaves(4.62, 7.0, 2.25, 40, 0.18, 0.5, 0.06)          # klimop over de tussenwand
+for y in STATIONS:                                     # klimop-ranken langs de spiegels
+    for side in (-1, 1):
+        leaves(0.08, y + side * 0.47, 2.45, 22, 0.04, 1.2, 0.055)
 
 # ============================================================ LICHT (voor het bakken)
 world = bpy.data.worlds.new("w"); scene.world = world; world.use_nodes = True

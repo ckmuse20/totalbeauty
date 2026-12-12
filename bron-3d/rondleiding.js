@@ -13,7 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const V = "2";
+const V = "3";
 const BASE = "3d/";
 const LM_SCALE = 4;            // zie lm2img.py: lightmap = (licht / 4) ^ (1/2.2)
 
@@ -22,12 +22,12 @@ const b = (x, y, z) => new Vector3(x, z, -y);
 
 // camerapad: [voortgang, positie, kijkpunt] (in Blender-coördinaten, meters)
 // stops: 1 ingang/zithoek, 2 de 4 kappersplekken, 3 wasruimte, 4 kassa
-export const STOPS = [0.2, 0.45, 0.7, 0.95];
+export const STOPS = [0.18, 0.44, 0.7, 0.96];
 const KEYS = [
   [0.00, [9.15, 2.25, 1.62], [6.6, 2.2, 1.5]],
   [0.10, [7.55, 2.35, 1.62], [3.6, 1.4, 1.2]],
-  [0.17, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15]],
-  [0.23, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15]],
+  [0.15, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[6.3, 3.3, 1.64], [1.7, 1.35, 1.15]]],
+  [0.21, [5.75, 3.05, 1.64], [2.0, 0.8, 1.15], [[6.3, 3.3, 1.64], [1.7, 1.35, 1.15]]],
   [0.33, [4.6, 2.6, 1.65], [1.0, 3.8, 1.2]],
   [0.42, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15]],
   [0.48, [3.85, 2.35, 1.65], [0.5, 5.4, 1.15]],
@@ -39,9 +39,10 @@ const KEYS = [
   [1.00, [4.95, 4.45, 1.6], [7.4, 5.25, 1.0]],
 ];
 
-function makePath() {
-  const pos = new CatmullRomCurve3(KEYS.map(k => b(...k[1])), false, "centripetal");
-  const look = new CatmullRomCurve3(KEYS.map(k => b(...k[2])), false, "centripetal");
+// 4e element: andere positie/kijkpunt voor telefoons (smal beeld), zodat logo en zithoek er helemaal op staan
+function makePath(mobile) {
+  const pos = new CatmullRomCurve3(KEYS.map(k => b(...(mobile && k[3] ? k[3][0] : k[1]))), false, "centripetal");
+  const look = new CatmullRomCurve3(KEYS.map(k => b(...(mobile && k[3] ? k[3][1] : k[2]))), false, "centripetal");
   const n = KEYS.length - 1;
   // voortgang -> curve-parameter (per stuk gelijkmatig, met zachte overgang)
   return (p, outPos, outLook) => {
@@ -58,7 +59,7 @@ function makePath() {
 
 export function createSalon(canvas, opts = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: !!opts.still });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -68,7 +69,7 @@ export function createSalon(canvas, opts = {}) {
   const scene = new Scene();
   scene.background = new Color(0xeae7e2);
   const camera = new PerspectiveCamera(45, 1, 0.05, 40);
-  const path = makePath();
+  const paths = [makePath(false), makePath(true)];
   const P = new Vector3(), L = new Vector3();
   let mobile = false, ready = false, progress = 0;
 
@@ -93,15 +94,21 @@ export function createSalon(canvas, opts = {}) {
     Hout: tex("hout.jpg", true, 1),
     Leer: tex("leer.jpg", true, 2),
     Plantenwand: tex("plantenwand.jpg", true, 1),
-    Poster1: tex("poster1.jpg"), Poster2: tex("poster2.jpg"), Poster3: tex("poster3.jpg"),
+    Poster1: tex("poster1.jpg"), Poster2: tex("poster2.jpg"),
     Blad: tex("blad.png"),
   };
-  for (const k of ["Plantenwand", "Poster1", "Poster2", "Poster3"]) { T[k].wrapS = T[k].wrapT = 1001; T[k].flipY = false; }
+  for (const k of ["Plantenwand", "Poster1", "Poster2"]) { T[k].wrapS = T[k].wrapT = 1001; T[k].flipY = false; }
   T.Blad.flipY = false;
 
   const mirrors = [];
   let refl = null;
+  const cache = new Map();
   function material(m, baked) {
+    const key = (m.name || "") + (baked ? "|b" : "");
+    if (!cache.has(key)) cache.set(key, makeMaterial(m, baked));
+    return cache.get(key);
+  }
+  function makeMaterial(m, baked) {
     const n = (m.name || "").replace(/\.\d+$/, "");
     const glow = { Ledpaneel: 0xfff6ea, Daglicht: 0xfff8f0, Logolicht: 0xffd9a8 }[n];
     if (glow) return new MeshBasicMaterial({ color: new Color(glow).multiplyScalar(n === "Logolicht" ? 1.6 : 1.25), name: n, toneMapped: true });
@@ -121,8 +128,11 @@ export function createSalon(canvas, opts = {}) {
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       const baked = o.name === "Salon" || (o.parent && o.parent.name === "Salon");
-      if (Array.isArray(o.material)) o.material = o.material.map(m => material(m, baked));
-      else o.material = material(o.material, baked);
+      const old = o.material;
+      if (Array.isArray(old)) o.material = old.map(m => material(m, baked));
+      else o.material = material(old, baked);
+      (Array.isArray(old) ? old : [old]).forEach(m => m.dispose());
+      o.castShadow = o.receiveShadow = false;   // schaduwen zitten al in de gebakken lightmap
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       if (ms.some(m => m.name === "Spiegel")) mirrors.push(o);
       o.matrixAutoUpdate = false; o.updateMatrix();
@@ -137,7 +147,7 @@ export function createSalon(canvas, opts = {}) {
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
     const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const w = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 2) * 0.6), h = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 2) * 0.6);
+    const w = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5) * 0.6), h = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5) * 0.6);
     refl = new Reflector(g, { textureWidth: w, textureHeight: h, color: 0x7d8083, clipBias: 0.003 });
     refl.position.set(0.052, 0, 0); refl.rotation.y = Math.PI / 2;
     scene.add(refl);
@@ -169,7 +179,7 @@ export function createSalon(canvas, opts = {}) {
   });
 
   function brightness() {
-    render();
+    render(true);
     const gl = renderer.getContext();
     const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, S = 24;
     const buf = new Uint8Array(S * S * 4);
@@ -191,16 +201,18 @@ export function createSalon(canvas, opts = {}) {
 
   function resize() {
     const w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h, false);
     if (refl) refl.getRenderTarget().setSize(Math.round(w * renderer.getPixelRatio() * 0.6), Math.round(h * renderer.getPixelRatio() * 0.6));
     updateResponsiveCamera();
     render();
   }
 
-  function render() {
-    if (!ready) return;
-    path(progress, P, L);
+  let visible = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) render(); }).observe(canvas);
+  function render(force) {
+    if (!ready || (!visible && !force)) return;
+    paths[mobile ? 1 : 0](progress, P, L);
     camera.position.copy(P);
     if (mobile) L.y += 0.25;
     camera.lookAt(L);
