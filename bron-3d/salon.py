@@ -331,21 +331,179 @@ lathe("plantpot", PLANT_POT, [(0, 0), (0.18, 0), (0.22, 0.45), (0.2, 0.46), (0, 
 
 # ============================================================ KA – kapstok (naast de ingang)
 kx, ky = 3.55, 0.45
-box("kap_voet", BLACK, 0.9, 0.4, 0.03, kx, ky, 0)
-for sx in (-0.42, 0.42):
+box("kap_voet", BLACK, 1.12, 0.42, 0.03, kx, ky, 0)
+for sx in (-0.54, 0.54):
     box("kap_staander", BLACK, 0.03, 0.03, 1.75, kx + sx, ky, 0.03)
-box("kap_stang", BLACK, 0.87, 0.025, 0.025, kx, ky, 1.7)
-lathe("paraplubak", BLACK, [(0, 0), (0.12, 0), (0.12, 0.5), (0.11, 0.5), (0.11, 0.02), (0, 0.02)], kx + 0.62, ky + 0.02, 0, 24)
-rod("paraplu", COATS[1], (kx + 0.6, ky, 0.05), (kx + 0.66, ky + 0.04, 0.85), 0.018, prop=True)
-cyl("paraplu_greep", HOUT_DONKER, 0.016, 0.1, kx + 0.66, ky + 0.04, 0.85, 10, prop=True)
-for k, (off, cm) in enumerate(((-0.24, COATS[0]), (0.0, COATS[2]), (0.24, COATS[1]))):
+box("kap_stang", BLACK, 1.1, 0.025, 0.025, kx, ky, 1.7)
+lathe("paraplubak", BLACK, [(0, 0), (0.12, 0), (0.12, 0.5), (0.11, 0.5), (0.11, 0.02), (0, 0.02)], kx + 0.78, ky + 0.06, 0, 24)
+rod("paraplu", COATS[1], (kx + 0.76, ky + 0.04, 0.05), (kx + 0.82, ky + 0.08, 0.85), 0.018, prop=True)
+cyl("paraplu_greep", HOUT_DONKER, 0.016, 0.1, kx + 0.82, ky + 0.08, 0.85, 10, prop=True)
+
+
+def superring(w, d, n=32, p=2.6):
+    """Doorsnede van een jas: afgeronde rechthoek (voorkant +y)."""
+    pts = []
+    for i in range(n):
+        a = math.tau * i / n
+        c, s = math.cos(a), math.sin(a)
+        pts.append((w * math.copysign(abs(c) ** (2 / p), c), d * math.copysign(abs(s) ** (2 / p), s)))
+    return pts
+
+
+def loft(bm, rings, close_bottom=True, close_top=True):
+    """rings: lijst van [(x,y,z), ...] met gelijke lengte -> gesloten buis."""
+    vs = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(rings[0])
+    for a, b_ in zip(vs, vs[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b_[(i + 1) % n], b_[i]))
+    if close_bottom:
+        bm.faces.new(list(reversed(vs[0])))
+    if close_top:
+        bm.faces.new(vs[-1])
+
+
+def front_y(w, d, x, p=2.6):
+    t = min(1.0, abs(x) / w)
+    return d * (1 - t ** p) ** (1 / p)
+
+
+def jas(cx, cy, yaw, m, kind):
+    """Echte jas aan een hanger: lijf met schouders, mouwen, revers, knopen/rits, zakken."""
+    puffer = kind == "puffer"
+    zh = {"trench": 0.62, "wol": 0.8, "puffer": 1.0}[kind]
+    zs, zn = 1.555, 1.63
+    bm = bmesh.new()
+    rings, zs_list = [], []
+    nz = 46
+    for k in range(nz + 1):
+        z = zh + (zn - zh) * k / nz
+        t = (z - zh) / (zs - zh)
+        if z <= zs:
+            w = 0.215 + (0.03 if kind == "trench" else 0.012) * (1 - t) ** 2 - 0.018 * math.sin(math.pi * min(1, t * 1.25)) ** 2 * (0 if puffer else 1)
+            d = 0.085 - 0.02 * t
+        else:  # schouders lopen schuin op naar de hals, zoals de hanger
+            u = (z - zs) / (zn - zs)
+            w = 0.215 - 0.14 * u ** 0.8
+            d = 0.065 - 0.012 * u
+        if puffer:
+            band = ((z - zh) / 0.085) % 1.0
+            f = 1 + 0.13 * math.sin(math.pi * band) ** 0.6
+            w *= f; d *= f
+        rings.append([(x, y, z) for x, y in superring(w, d)])
+        zs_list.append((z, w, d))
+    loft(bm, rings)
+    # mouwen: hangen langs het lijf, licht naar voren, met manchet
+    zc = {"trench": 0.86, "wol": 0.88, "puffer": 0.98}[kind]
+    for s in (-1, 1):
+        pr = []
+        nseg = 26
+        for k in range(nseg + 1):
+            t = k / nseg
+            z = 1.53 - (1.53 - zc) * t
+            r = (0.07 if puffer else 0.062) - 0.014 * t
+            if puffer:
+                r *= 1 + 0.12 * math.sin(math.pi * ((t * nseg / 3.0) % 1.0)) ** 0.7
+            xx = s * (0.205 + 0.03 * t + 0.035 * math.sin(math.pi * t) * 0.6)
+            yy = 0.012 + 0.028 * math.sin(math.pi * min(1, t * 1.3))
+            pr.append([(xx + r * 0.8 * math.cos(a), yy + r * math.sin(a), z) for a in [math.tau * i / 14 for i in range(14)]])
+        loft(bm, pr)
+        if not puffer:  # omslag aan de mouw
+            cz = zc + 0.05
+            pr2 = []
+            for z in (cz - 0.05, cz):
+                xx = s * (0.205 + 0.03 + 0.003)
+                pr2.append([(xx + 0.054 * 0.8 * math.cos(a), 0.016 + 0.054 * math.sin(a), z) for a in [math.tau * i / 14 for i in range(14)]])
+            loft(bm, pr2)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = from_bm(bm, "jas", m)
+    for pol in ob.data.polygons:
+        pol.use_smooth = True
+    ob.location = (cx, cy, 0); ob.rotation_euler.z = yaw
+    ob["prop"] = False
+    parts = [ob]
+
+    def on_front(name, mm, x, z, sx, sz, th=0.008, out=0.004):
+        # klein blokje op het voorpand (volgt de bolling van de jas)
+        zz, w, d = min(zs_list, key=lambda r: abs(r[0] - z))
+        o = box(name, mm, sx, th, sz, x, front_y(w, d, x) + out, z - sz / 2)
+        return o
+
+    if not puffer:
+        # revers: twee schuine flappen + donkere V (sjaal) ertussen
+        for s in (-1, 1):
+            bm2 = bmesh.new()
+            pts = [(s * 0.06, zn - 0.005), (s * 0.15, 1.46), (s * 0.115, 1.40), (s * 0.02, 1.2 if kind == "trench" else 1.24), (s * 0.0, 1.25 if kind == "trench" else 1.29)]
+            def fy(x, z):
+                zz, w, d = min(zs_list, key=lambda r: abs(r[0] - z))
+                return front_y(w, d, x)
+            top = [bm2.verts.new((x, fy(x, z) + 0.012, z)) for x, z in pts]
+            bot = [bm2.verts.new((x, fy(x, z) + 0.002, z)) for x, z in pts]
+            bm2.faces.new(top if s > 0 else list(reversed(top)))
+            bm2.faces.new(list(reversed(bot)) if s > 0 else bot)
+            for i in range(len(pts)):
+                j = (i + 1) % len(pts)
+                bm2.faces.new((top[i], top[j], bot[j], bot[i]) if s < 0 else (bot[i], bot[j], top[j], top[i]))
+            bmesh.ops.recalc_face_normals(bm2, faces=bm2.faces)
+            parts.append(from_bm(bm2, "revers", m))
+        bm3 = bmesh.new()
+        vpts = [(-0.06, zn - 0.01), (0.06, zn - 0.01), (0.0, 1.27 if kind == "trench" else 1.31)]
+        vv = []
+        for x, z in vpts:
+            zz, w, d = min(zs_list, key=lambda r: abs(r[0] - z))
+            vv.append(bm3.verts.new((x, front_y(w, d, x) + 0.0015, z)))
+        bm3.faces.new(vv)
+        sjaal = mat("Sjaal", "#7a2e2e" if kind == "trench" else "#e9e2d6", 0.9)
+        parts.append(from_bm(bm3, "sjaal", sjaal if kind == "trench" else WHITE))
+        # knopen
+        rows = [(-0.055, 0.055), ] if kind == "trench" else [(0.012,)]
+        zs_b = (1.2, 1.06, 0.92) if kind == "trench" else (1.22, 1.08, 0.94)
+        for xs in rows:
+            for x in xs:
+                for z in zs_b:
+                    zz, w, d = min(zs_list, key=lambda r: abs(r[0] - z))
+                    parts.append(cyl("knoop", HANGWOOD if kind == "trench" else BLACK, 0.013, 0.008, x, front_y(w, d, x) + 0.001, z, 12, rot=(-math.pi / 2, 0, 0)))
+        # zakklepjes
+        for s in (-1, 1):
+            parts.append(on_front("zakklep", m, s * 0.12, 0.9 if kind == "wol" else 0.82, 0.12, 0.04, 0.01, 0.006))
+        if kind == "trench":  # ceintuur met gesp
+            zb = 1.1
+            zz, w, d = min(zs_list, key=lambda r: abs(r[0] - zb))
+            bm4 = bmesh.new()
+            loft(bm4, [[(x * 1.04, y * 1.12, z) for x, y in superring(w, d)] for z in (zb - 0.022, zb + 0.022)], False, False)
+            for f in bm4.faces:
+                pass
+            parts.append(from_bm(bm4, "ceintuur", m))
+            parts.append(box("gesp", HANGWOOD, 0.05, 0.012, 0.05, 0.0, front_y(w, d, 0) * 1.12 + 0.004, zb - 0.025))
+            parts.append(box("ceintuur_eind", m, 0.04, 0.012, 0.2, 0.07, front_y(w, d, 0.07) * 1.12 + 0.002, zb - 0.22, rz=0.0))
+    else:
+        # rits over de hele voorkant + capuchon aan de achterkant + borstzak
+        for k in range(nz):
+            z0, w, d = zs_list[k]
+            if z0 > zn - 0.03:
+                break
+        parts.append(box("rits", BLACK, 0.012, 0.012, zn - 0.03 - zh, 0.0, 0.1, zh))
+        parts.append(sphere("capuchon", m, 1.0, 0.0, -0.06, 1.6, (0.15, 0.09, 0.13)))
+        parts.append(on_front("borstzak", BLACK, 0.11, 1.38, 0.008, 0.12, 0.01, 0.006))
+    for o in parts[1:]:
+        o.parent = ob
+        o.matrix_parent_inverse = Matrix.Identity(4)
+        o["prop"] = False
+    bpy.context.view_layer.update()
+    for o in parts[1:]:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+
+
+YAW = -0.95   # voorkant van de jassen draait naar de zithoek/ingang (waar de camera staat)
+for k, (off, cm, kind) in enumerate(((-0.33, COATS[0], "trench"), (0.0, COATS[2], "wol"), (0.33, COATS[1], "puffer"))):
     rod("haak", BLACK, (kx + off, ky, 1.72), (kx + off, ky, 1.655), 0.004, prop=True)
-    # houten hanger: twee schuine armen
-    rod("hanger", HANGWOOD, (kx + off - 0.2, ky, 1.57), (kx + off, ky, 1.65), 0.012, prop=True)
-    rod("hanger", HANGWOOD, (kx + off + 0.2, ky, 1.57), (kx + off, ky, 1.65), 0.012, prop=True)
-    j = box("jas", cm, 0.42, 0.14, 0.95, kx + off, ky, 0.66, bevel=0.06, seg=3)
-    j["prop"] = False
-    sphere("schouder", cm, 0.21, kx + off, ky, 1.58, (1, 0.35, 0.18))
+    # houten hanger in het vlak van de jas
+    c_, s_ = math.cos(YAW), math.sin(YAW)
+    for sgn in (-1, 1):
+        rod("hanger", HANGWOOD, (kx + off + sgn * 0.2 * c_, ky + sgn * 0.2 * s_, 1.565), (kx + off, ky, 1.65), 0.012, prop=True)
+    jas(kx + off, ky, YAW, cm, kind)
 
 # ============================================================ Z – 4 kappersplekken (linkermuur)
 STATIONS = [3.2, 4.5, 5.8, 7.1]

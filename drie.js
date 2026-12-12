@@ -59,16 +59,24 @@
   // ---- 3D-motor laden
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;   // databesparing: foto blijft staan
+  let soft = false;
   try {
     const t = document.createElement("canvas");
-    if (!(t.getContext("webgl2") || t.getContext("webgl"))) return;           // geen WebGL: foto blijft staan
+    const gl = t.getContext("webgl2") || t.getContext("webgl");
+    if (!gl) return;                                                         // geen WebGL: foto blijft staan
+    // tekent de browser zonder videokaart (software)? Dan lichter tekenen; de motor test zelf of het vlot genoeg gaat
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+    soft = /swiftshader|basic render|llvmpipe|softpipe|software|warp/i.test(name);
+    const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
   } catch (e) { return; }
+  const force = /[?&]3d=forceer/.test(location.search);
 
   let near3d = false, interacted = false, started = false;
   const go3d = () => {
     if (started || !near3d || !interacted) return;
     started = true;
-    import("./drie-motor.js?v=5").then(m => m.mountTour(sec)).catch(() => {});
+    import("./drie-motor.js?v=6").then(m => m.mountTour(sec, { soft, force })).catch(() => {});
   };
   new IntersectionObserver(es => { near3d = es[0].isIntersecting; go3d(); }, { rootMargin: "150% 0px" }).observe(sec);
   const first = () => {
