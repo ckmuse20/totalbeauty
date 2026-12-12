@@ -117,9 +117,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const cio = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (!e.isIntersecting) return; cio.unobserve(e.target);
+      // de echte waarde staat al in de HTML; alleen optellen als animaties mogen
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.decimals || 0), t0 = performance.now(), dur = 1800;
       const fmt = v => dec ? v.toFixed(dec).replace(".", ",") : Math.round(v).toLocaleString("nl-NL") + "+";
-      const step = (t) => { const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3); el.textContent = fmt(end * ease); if (k < 1) requestAnimationFrame(step); };
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3); el.textContent = fmt(k >= 1 ? end : end * ease); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     });
   }, { threshold: .5 });

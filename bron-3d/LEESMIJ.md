@@ -1,14 +1,18 @@
 # 3D-rondleiding (bron)
 
-Niet nodig voor de site zelf; alleen om de scène later aan te passen.
+Niet nodig voor de site zelf; alleen om de salon later aan te passen.
 
-- `blender-salon.py` – bouwt de salon (4 stops, marmer, velours, goud, glas, verlichting), een camerarit
-  van 240 frames (Track To op een Empty, daarna gebakken naar gewone keyframes) en rendert met Cycles.
-  Gratis: `pip install bpy`, dan
-  `python blender-salon.py uitmap breed 24 143` (pc, 1280×720) en `python blender-salon.py uitmap staand 24 143` (telefoon, 720×1280).
-- Daarna de jpg's omzetten naar webp in `3d/breed/001.webp` … `072.webp` en `3d/staand/…`.
-- `?v=` ophogen in `drie.js` (V) en `drie.js?v=` in index.html.
+De rondleiding is live 3D (Three.js + GSAP ScrollTrigger). Het licht is vooraf in Blender (Cycles)
+gebakken in een lightmap, zodat het er realistisch uitziet en ook op een telefoon soepel loopt.
 
-Op de site (`drie.js`): de beelden worden pas geladen na de eerste scroll als de sectie dichtbij is,
-eerst de 4 stops en dan steeds fijner. Tijdens scrollen vloeit het canvas zacht van beeld naar beeld.
-Bij databesparing of "minder beweging" worden alleen de 4 stops geladen.
+1. `python texturen.py` – maakt vloer, leer, hout, plantenwand en de zwart-wit posters (map `tex/`).
+2. `python salon.py uitmap 2048 192` – bouwt de salon volgens de plattegrond (ingang rechtsonder, kapstok,
+   zithoek, 4 kappersplekken links, wasruimte rechtsboven, kassa, voorraaddeur), bakt het licht en
+   schrijft `salon.glb` + `lightmap.npy`. Gratis: `pip install bpy` (Python 3.13).
+3. `python ontruis.py uitmap/lightmap.npy uitmap/lm_dn.npy` – ontruist de lightmap (OIDN, via bpy).
+4. `python lightmap-naar-webp.py uitmap/lm_dn.npy ../3d/licht.webp 4`
+5. `node comprimeer.mjs uitmap/salon.glb ../3d/salon.glb` (gltf-transform)
+6. `rondleiding.js` bundelen met three + gsap: `esbuild rondleiding.js --bundle --format=esm --minify --outfile=../drie-motor.js`
+7. `?v=` ophogen (V in rondleiding.js, `drie-motor.js?v=` in drie.js, `drie.js?v=` in index.html).
+
+Camerapad en stops staan bovenin `rondleiding.js` (KEYS/STOPS, Blender-coördinaten in meters).

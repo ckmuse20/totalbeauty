@@ -483,28 +483,36 @@ address a { color: var(--gold-light); text-decoration: none; }
 .visit__mail a { color: var(--gold-light); font-weight: 400; }
 
 /* ========== 3D-rondleiding (scroll) ========== */
-.salon3d { position: relative; height: 420vh; background: #f6efe6; }
+.salon3d { position: relative; height: 480vh; background: #eae7e2; }
 .salon3d__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.salon3d__stage, .salon3d__veil { position: absolute; inset: 0; }
+.salon3d__stage { position: absolute; inset: 0; touch-action: pan-y; }
 .salon3d__poster, .salon3d__poster img, .salon3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .salon3d__poster img { object-fit: cover; }
-.salon3d__canvas { opacity: 0; transition: opacity .6s var(--ease); }
+.salon3d__canvas { display: block; opacity: 0; transition: opacity .6s var(--ease); touch-action: pan-y; }
 .salon3d__canvas.is-ready { opacity: 1; }
-.salon3d__veil { pointer-events: none; background: linear-gradient(180deg, rgba(250, 246, 240, 0) 70%, rgba(250, 246, 240, .35) 95%); }
-.salon3d__cards { position: absolute; left: 0; right: 0; bottom: calc(6.2rem + env(safe-area-inset-bottom)); display: grid; align-items: end; }
-.salon3d__card { grid-area: 1 / 1; align-self: end; max-width: 22rem; padding: .85rem 1.1rem .95rem; border-radius: var(--radius); background: rgba(250, 246, 240, .86); box-shadow: 0 14px 34px -18px rgba(43, 33, 28, .45); opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
+.salon3d__ui { position: absolute; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.salon3d__cards { display: grid; }
+.salon3d__card { grid-area: 1 / 1; align-self: end; padding: .8rem 1rem .9rem; border-radius: var(--radius); background: rgba(250, 246, 240, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 14px 34px -18px rgba(43, 33, 28, .45); opacity: 0; transform: translateY(14px); transition: opacity .45s var(--ease), transform .55s var(--ease); pointer-events: none; }
 .salon3d__card.is-active { opacity: 1; transform: none; pointer-events: auto; }
-.salon3d__card .eyebrow { margin-bottom: .3rem; font-size: .62rem; }
-.salon3d__card h2 { font-size: 1.5rem; margin-bottom: .45rem; }
-.salon3d__card p:not(.eyebrow) { display: none; }
-.salon3d__card .btn { padding: .55rem 1.1rem; font-size: .8rem; }
-.salon3d__bar { position: absolute; left: 5%; right: 5%; bottom: calc(5.6rem + env(safe-area-inset-bottom)); height: 2px; background: rgba(138, 106, 59, .18); border-radius: 2px; overflow: hidden; }
+.salon3d__card .eyebrow { margin-bottom: .2rem; font-size: .6rem; }
+.salon3d__card h2 { font-size: 1.25rem; margin-bottom: .3rem; }
+.salon3d__card p:not(.eyebrow) { font-size: .85rem; line-height: 1.45; margin-bottom: .55rem; }
+.salon3d__card .btn { padding: .5rem 1rem; font-size: .78rem; }
+.salon3d__nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem; border-radius: 999px; background: rgba(43, 33, 28, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ivory); pointer-events: auto; }
+.salon3d__btn { min-height: 40px; padding: 0 .95rem; border: 0; border-radius: 999px; background: rgba(250, 246, 240, .12); color: inherit; font: inherit; font-size: .8rem; font-weight: 500; cursor: pointer; transition: background .2s, opacity .2s; }
+.salon3d__btn:hover, .salon3d__btn:focus-visible { background: rgba(250, 246, 240, .24); }
+.salon3d__btn:disabled { opacity: .35; cursor: default; }
+.salon3d__count { font-size: .78rem; letter-spacing: .08em; opacity: .85; }
+.salon3d__bar { position: absolute; left: 22px; right: 22px; bottom: 3px; height: 2px; background: rgba(250, 246, 240, .15); border-radius: 2px; overflow: hidden; }
 .salon3d__bar i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
-@media (min-width: 960px) {
-  .salon3d__cards { bottom: auto; top: 50%; transform: translateY(-50%); align-items: center; }
-  .salon3d__card { align-self: center; max-width: 26rem; padding: 1.3rem 1.5rem 1.4rem; }
-  .salon3d__card h2 { font-size: 2.2rem; }
-  .salon3d__card p:not(.eyebrow) { display: block; margin-bottom: .8rem; }
-  .salon3d__veil { background: linear-gradient(90deg, rgba(250, 246, 240, .25) 0%, rgba(250, 246, 240, 0) 35%); }
+.in-tour .mbar { transform: translateY(150%); }
+@media (min-width: 768px) {
+  .salon3d__ui { left: 0; right: 0; bottom: 28px; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+  .salon3d__card { max-width: 380px; padding: 1.2rem 1.4rem 1.3rem; }
+  .salon3d__card--r { justify-self: end; }
+  .salon3d__card .eyebrow { font-size: .66rem; margin-bottom: .35rem; }
+  .salon3d__card h2 { font-size: 1.9rem; margin-bottom: .5rem; }
+  .salon3d__card p:not(.eyebrow) { font-size: .95rem; margin-bottom: .8rem; }
+  .salon3d__nav { align-self: center; width: min(420px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .salon3d__canvas, .salon3d__card { transition: none; } }
